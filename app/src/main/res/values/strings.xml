@@ -25,6 +25,10 @@
     <string name="search_hint">Наберите название</string>
     <string name="nothing_found">Ничего не найдено</string>
 
+    <string name="to_bookmarks">В закладки</string>
+    <string name="in_bookmarks">В закладках</string>
+    <string name="bookmark_folders">Раздел закладок</string>
+    <string name="bookmark_failed">Не удалось изменить закладки</string>
     <string name="on_site">Открыть на сайте</string>
     <string name="play">Смотреть</string>
     <string name="resume">Продолжить</string>

@@ -4,10 +4,11 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 import android.util.LruCache
+import dev.alaev.rezkatv.rezka.login.LoginResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import dev.alaev.rezkatv.rezka.login.LoginResult
+import org.json.JSONObject
 import org.jsoup.Jsoup
 import java.io.BufferedInputStream
 import java.io.File
@@ -92,6 +93,21 @@ class RezkaClient private constructor(context: Context, val baseUrl: String) {
     fun saveProgress(d: Details, translatorId: String, episode: Episode?, positionMs: Long, durationMs: Long) {
         val body = Progress.saveForm(d.id, translatorId, episode?.season ?: 0, episode?.episode ?: 0, positionMs, durationMs)
         post(ajax("send_save"), body, d.url)
+    }
+
+    fun toggleBookmark(d: Details, folderId: String) {
+        favorites(d, listOf("post_id" to d.id, "cat_id" to folderId, "action" to "add_post"))
+    }
+
+    fun addBookmarkFolder(d: Details, name: String): BookmarkFolder {
+        val obj = favorites(d, listOf("name" to name, "action" to "add_cat"))
+        return BookmarkFolder(obj.getString("id"), obj.getString("name"), holds = false)
+    }
+
+    private fun favorites(d: Details, params: List<Pair<String, String>>): JSONObject {
+        val obj = JSONObject(post(ajax("favorites"), form(params), d.url))
+        if (!obj.optBoolean("success")) throw IOException("favorites: " + obj.optString("message"))
+        return obj
     }
 
     fun login(email: String, password: String): LoginResult {

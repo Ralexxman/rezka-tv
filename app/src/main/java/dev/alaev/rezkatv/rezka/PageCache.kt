@@ -75,6 +75,7 @@ object CacheJson {
         .put("id", d.id).put("url", d.url).put("title", d.title).put("orig", d.originalTitle ?: JSONObject.NULL)
         .put("poster", d.poster).put("desc", d.description).put("meta", d.meta).put("ratings", d.ratings ?: JSONObject.NULL)
         .put("favs", d.favs ?: JSONObject.NULL)
+        .put("folders", JSONArray(d.folders.map(::folder)))
         .put("translators", JSONArray(d.translators.map {
             JSONObject().put("id", it.id).put("name", it.name).put("camrip", it.camrip).put("ads", it.ads).put("director", it.director)
         }))
@@ -105,8 +106,16 @@ object CacheJson {
             },
             position = o.optJSONObject("position")?.let { Position(it.getString("t"), it.getInt("s"), it.getInt("e")) },
             favs = o.optStringOrNull("favs"),
+            folders = o.optJSONArray("folders")?.let { folders ->
+                (0 until folders.length()).map {
+                    val f = folders.getJSONObject(it)
+                    BookmarkFolder(f.getString("id"), f.getString("name"), f.getBoolean("holds"))
+                }
+            }.orEmpty(),
         )
     }
+
+    private fun folder(f: BookmarkFolder) = JSONObject().put("id", f.id).put("name", f.name).put("holds", f.holds)
 
     private fun card(c: Card) = JSONObject()
         .put("id", c.id).put("url", c.url).put("title", c.title).put("poster", c.poster)

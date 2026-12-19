@@ -23,6 +23,8 @@ data class Episode(val season: Int, val episode: Int, val name: String) {
     val code get() = "S$season:E$episode"
 }
 
+data class BookmarkFolder(val id: String, val name: String, val holds: Boolean)
+
 data class Position(val translatorId: String, val season: Int, val episode: Int)
 
 data class Details(
@@ -38,8 +40,10 @@ data class Details(
     val episodes: List<Episode>,
     val position: Position?,
     val favs: String? = null,
+    val folders: List<BookmarkFolder> = emptyList(),
 ) {
     val isSeries get() = episodes.isNotEmpty()
+    val bookmarked get() = folders.any { it.holds }
     val seasons get() = episodes.map { it.season }.distinct()
 
     val currentEpisode: Episode?

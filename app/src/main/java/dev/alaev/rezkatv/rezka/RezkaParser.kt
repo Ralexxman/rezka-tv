@@ -88,6 +88,7 @@ object RezkaParser {
             episodes = episodes(doc),
             position = init?.let { Position(it[2], it[3].toInt(), it[4].toInt()) },
             favs = FAVS.find(html)?.groupValues?.get(1)?.ifEmpty { null },
+            folders = doc.select("#user-favorites-list .user-fav-check").map(::folder),
         )
     }
 
@@ -99,6 +100,12 @@ object RezkaParser {
             val episode = it.attr("data-episode_id").toIntOrNull() ?: return@mapNotNull null
             Episode(season, episode, it.text())
         }
+
+    private fun folder(check: Element) = BookmarkFolder(
+        id = check.attr("value"),
+        name = check.parent()?.selectFirst("label")?.ownText()?.trim().orEmpty(),
+        holds = check.hasAttr("checked"),
+    )
 
     private fun translator(item: Element) = Translator(
         id = item.attr("data-translator_id"),
