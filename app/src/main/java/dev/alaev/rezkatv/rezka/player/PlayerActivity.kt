@@ -717,11 +717,11 @@ class PlayerActivity : FragmentActivity() {
         if (duration == C.TIME_UNSET || duration <= 0) return
         val remaining = duration - player.currentPosition
         if (nextUp.visibility != View.VISIBLE) {
-            val due = !nextUpDismissed && remaining in 1..NEXT_UP_BEFORE_END_MS && player.isPlaying
+            val due = !nextUpDismissed && remaining in 1..NextUpCountdown.SHOW_BEFORE_END_MS && player.isPlaying
             if (due) showNextUp(next, settings.autoplayNext, remaining)
             return
         }
-        if (remaining > NEXT_UP_BEFORE_END_MS + NEXT_UP_HYSTERESIS_MS) return hideNextUp()
+        if (remaining > NextUpCountdown.SHOW_BEFORE_END_MS + NEXT_UP_HYSTERESIS_MS) return hideNextUp()
         if (nextUpCountdown.visibility == View.VISIBLE) renderCountdown(remaining)
     }
 
@@ -736,8 +736,8 @@ class PlayerActivity : FragmentActivity() {
     }
 
     private fun renderCountdown(leftMs: Long) {
-        nextUpCountdown.text = getString(R.string.next_up_in, ((leftMs + 999) / 1000).toInt())
-        nextUpProgress.progress = (1000 - leftMs * 1000 / NEXT_UP_BEFORE_END_MS).toInt().coerceIn(0, 1000)
+        nextUpCountdown.text = getString(R.string.next_up_in, NextUpCountdown.seconds(leftMs))
+        nextUpProgress.progress = NextUpCountdown.progress(leftMs)
     }
 
     private fun hideNextUp() {
@@ -881,7 +881,6 @@ class PlayerActivity : FragmentActivity() {
         private const val SERVER_SAVE_MS = 60_000L
         private const val WAKE_SYNC_AFTER_MS = 60_000L
         private const val FIRST_SAVE_AFTER_MS = 5_000L
-        private const val NEXT_UP_BEFORE_END_MS = 20_000L
         private const val NEXT_UP_HYSTERESIS_MS = 5_000L
         private const val HTTP_TIMEOUT_MS = 15_000
         private const val BUFFER_BYTES = 48 * 1024 * 1024
