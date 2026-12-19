@@ -130,7 +130,6 @@ class PlayerActivity : FragmentActivity() {
     private var lastServerSave = 0L
     private var lastLocalSave = 0L
     private var nextUpDismissed = false
-    private var nextUpLeftMs = -1L
 
     private val tick = object : Runnable {
         override fun run() {
@@ -718,22 +717,19 @@ class PlayerActivity : FragmentActivity() {
         if (duration == C.TIME_UNSET || duration <= 0) return
         val remaining = duration - player.currentPosition
         if (nextUp.visibility != View.VISIBLE) {
-            if (!nextUpDismissed && remaining in 1..NEXT_UP_BEFORE_END_MS && player.isPlaying) showNextUp(next, countdown = settings.autoplayNext)
+            val due = !nextUpDismissed && remaining in 1..NEXT_UP_BEFORE_END_MS && player.isPlaying
+            if (due) showNextUp(next, settings.autoplayNext, remaining)
             return
         }
         if (remaining > NEXT_UP_BEFORE_END_MS + NEXT_UP_HYSTERESIS_MS) return hideNextUp()
-        if (nextUpLeftMs < 0 || !player.isPlaying) return
-        nextUpLeftMs -= TICK_MS
-        if (nextUpLeftMs <= 0) return switchEpisode(forward = true)
-        renderCountdown(nextUpLeftMs)
+        if (nextUpCountdown.visibility == View.VISIBLE) renderCountdown(remaining)
     }
 
-    private fun showNextUp(next: Episode, countdown: Boolean) {
+    private fun showNextUp(next: Episode, countdown: Boolean, remainingMs: Long = 0) {
         nextUpTitle.text = "${next.code} · ${next.name}"
-        nextUpLeftMs = if (countdown) NEXT_UP_COUNTDOWN_MS else -1L
         nextUpProgress.visibility = if (countdown) View.VISIBLE else View.GONE
         nextUpCountdown.visibility = if (countdown) View.VISIBLE else View.GONE
-        if (countdown) renderCountdown(NEXT_UP_COUNTDOWN_MS)
+        if (countdown) renderCountdown(remainingMs)
         choicePanel.hide()
         episodesPanel.hide()
         nextUp.visibility = View.VISIBLE
@@ -741,12 +737,11 @@ class PlayerActivity : FragmentActivity() {
 
     private fun renderCountdown(leftMs: Long) {
         nextUpCountdown.text = getString(R.string.next_up_in, ((leftMs + 999) / 1000).toInt())
-        nextUpProgress.progress = (1000 - leftMs * 1000 / NEXT_UP_COUNTDOWN_MS).toInt()
+        nextUpProgress.progress = (1000 - leftMs * 1000 / NEXT_UP_BEFORE_END_MS).toInt().coerceIn(0, 1000)
     }
 
     private fun hideNextUp() {
         nextUp.visibility = View.GONE
-        nextUpLeftMs = -1L
     }
 
     private fun dismissNextUp() {
@@ -888,7 +883,6 @@ class PlayerActivity : FragmentActivity() {
         private const val FIRST_SAVE_AFTER_MS = 5_000L
         private const val NEXT_UP_BEFORE_END_MS = 20_000L
         private const val NEXT_UP_HYSTERESIS_MS = 5_000L
-        private const val NEXT_UP_COUNTDOWN_MS = 10_000L
         private const val HTTP_TIMEOUT_MS = 15_000
         private const val BUFFER_BYTES = 48 * 1024 * 1024
         private const val PREFETCH_START_MS = 10_000L
