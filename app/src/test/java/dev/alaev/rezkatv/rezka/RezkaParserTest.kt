@@ -1,5 +1,8 @@
 package dev.alaev.rezkatv.rezka
 
+import org.hamcrest.MatcherAssert.assertThat
+import org.hamcrest.Matchers.empty
+import org.hamcrest.Matchers.equalTo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -25,7 +28,7 @@ class RezkaParserTest {
         assertNull(film.badge)
 
         val series = page.cards[1]
-        assertEquals("https://rezka.test/i/200.jpg", series.poster) // относительный src → абсолютный
+        assertEquals("https://rezka.test/i/200.jpg", series.poster)
         assertEquals("1 сезон, 4 серия", series.badge)
 
         assertEquals("https://rezka.test/new/page/2/?filter=last", page.nextUrl)
@@ -103,7 +106,7 @@ class RezkaParserTest {
         )
         assertEquals("11111111-2222-3333-4444-555555555555", details.favs)
         assertEquals("https://rezka.test/i/500-cover.jpg", details.poster)
-        assertFalse(details.isSeries) // похожие тайтлы из .b-sidelist не превращаются в серии
+        assertFalse(details.isSeries)
     }
 
     @Test
@@ -152,5 +155,23 @@ class RezkaParserTest {
         val url = "https://rezka.test/series/a/300-x.html#continue"
         assertEquals("https://rezka.test/series/a/300-x.html#t:355-s:2-e:7", PlayLink.build(url, "355", 2, 7))
         assertEquals("https://rezka.test/series/a/300-x.html#t:56", PlayLink.build(url, "56"))
+    }
+
+    private fun details(name: String) = RezkaParser.details(fixture(name), "https://rezka.test/films/x/500-test.html")
+
+    @Test
+    fun readsFoldersAndMarksTheOnesHoldingTitle() {
+        val expected = listOf(
+            BookmarkFolder("7", "Смотреть позже", holds = true),
+            BookmarkFolder("9", "Любимое", holds = false),
+        )
+        val folders = details("film_translators.html").folders
+        assertThat("разделы закладок с отметкой, где лежит фильм", folders, equalTo(expected))
+    }
+
+    @Test
+    fun findsNoFoldersOnAnonymousPage() {
+        val folders = details("film.html").folders
+        assertThat("без входа разделов закладок нет", folders, empty())
     }
 }
