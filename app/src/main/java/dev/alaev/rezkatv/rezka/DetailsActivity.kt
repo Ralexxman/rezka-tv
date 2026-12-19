@@ -5,11 +5,12 @@ import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
+import dev.alaev.rezkatv.R
+import dev.alaev.rezkatv.rezka.player.PlayerActivity
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import dev.alaev.rezkatv.R
-import dev.alaev.rezkatv.rezka.player.PlayerActivity
 
 class DetailsActivity : Activity() {
 
@@ -27,6 +28,7 @@ class DetailsActivity : Activity() {
     private lateinit var episodesButton: TextView
     private lateinit var translatorButton: TextView
     private lateinit var watchedButton: TextView
+    private lateinit var bookmarkButton: TextView
     private lateinit var watched: WatchedStore
 
     private var details: Details? = null
@@ -49,6 +51,7 @@ class DetailsActivity : Activity() {
         episodesButton = findViewById(R.id.episodes)
         translatorButton = findViewById(R.id.translator)
         watchedButton = findViewById(R.id.watched)
+        bookmarkButton = findViewById(R.id.bookmark)
         watched = WatchedStore.get(this)
 
         findViewById<TextView>(R.id.title).text = intent.getStringExtra(EXTRA_TITLE)
@@ -60,6 +63,7 @@ class DetailsActivity : Activity() {
         episodesButton.setOnClickListener { showEpisodes() }
         translatorButton.setOnClickListener { showTranslators() }
         watchedButton.setOnClickListener { details?.let { watched.toggle(it.id) }; updateButtons() }
+        bookmarkButton.setOnClickListener { chooseBookmarkFolder() }
         findViewById<View>(R.id.site).setOnClickListener { openSite(url) }
 
         client.cachedDetails(url)?.let { bind(it.value) }
@@ -143,7 +147,39 @@ class DetailsActivity : Activity() {
         translatorButton.visibility = if (d.translators.size > 1) View.VISIBLE else View.GONE
         watchedButton.setText(if (watched.isWatched(d.id)) R.string.unmark_watched else R.string.mark_watched)
         watchedButton.visibility = if (d.isSeries) View.GONE else View.VISIBLE
+        bookmarkButton.setText(if (d.bookmarked) R.string.in_bookmarks else R.string.to_bookmarks)
+        bookmarkButton.visibility = if (client.isLoggedIn) View.VISIBLE else View.GONE
     }
+
+    private fun chooseBookmarkFolder() {
+        val d = details ?: return
+        when (d.folders.size) {
+            0 -> scope.launch {
+                loader.load { client.addBookmarkFolder(d, getString(R.string.nav_favorites)) }
+                    ?.let { toggleBookmark(d.copy(folders = listOf(it)), it) }
+                    ?: bookmarkFailed()
+            }
+
+            1 -> toggleBookmark(d, d.folders.single())
+
+            else -> choicePanel.show(
+                getString(R.string.bookmark_folders),
+                d.folders.map { if (it.holds) it.name + "  ✓" else it.name },
+                d.folders.indexOfFirst { it.holds },
+            ) { toggleBookmark(d, d.folders[it]) }
+        }
+    }
+
+    private fun toggleBookmark(d: Details, folder: BookmarkFolder) {
+        scope.launch {
+            loader.load { client.toggleBookmark(d, folder.id) } ?: return@launch bookmarkFailed()
+            if (details?.id != d.id) return@launch
+            details = d.copy(folders = d.folders.map { if (it.id == folder.id) it.copy(holds = !it.holds) else it })
+            updateButtons()
+        }
+    }
+
+    private fun bookmarkFailed() = Toast.makeText(this, R.string.bookmark_failed, Toast.LENGTH_SHORT).show()
 
     private fun remaining(label: String, entry: ResumeStore.Entry): String {
         val minutes = (entry.remainingMs / 60_000).toInt().coerceAtLeast(1)
