@@ -28,7 +28,7 @@ class RezkaParserTest {
         assertNull(film.badge)
 
         val series = page.cards[1]
-        assertEquals("https://rezka.test/i/200.jpg", series.poster) // относительный src → абсолютный
+        assertEquals("https://rezka.test/i/200.jpg", series.poster)
         assertEquals("1 сезон, 4 серия", series.badge)
 
         assertEquals("https://rezka.test/new/page/2/?filter=last", page.nextUrl)
@@ -106,7 +106,7 @@ class RezkaParserTest {
         )
         assertEquals("11111111-2222-3333-4444-555555555555", details.favs)
         assertEquals("https://rezka.test/i/500-cover.jpg", details.poster)
-        assertFalse(details.isSeries) // похожие тайтлы из .b-sidelist не превращаются в серии
+        assertFalse(details.isSeries)
     }
 
     @Test
@@ -171,6 +171,7 @@ class RezkaParserTest {
 
     @Test
     fun findsNoFoldersOnAnonymousPage() {
-        assertThat("без входа разделов закладок нет", details("film.html").folders, empty())
+        val folders = details("film.html").folders
+        assertThat("без входа разделов закладок нет", folders, empty())
     }
 }
