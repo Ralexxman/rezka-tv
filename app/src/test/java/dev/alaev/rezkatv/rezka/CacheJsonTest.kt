@@ -23,6 +23,7 @@ class CacheJsonTest {
         position = Position("355", 2, 0),
         favs = "token",
         folders = listOf(BookmarkFolder("7", "Позже", holds = true), BookmarkFolder("9", "Любимое", holds = false)),
+        cast = listOf(Card("5119", "https://r.test/person/5119/", "Актёр", "https://s.test/p.jpg", "Актер", "Актёр")),
     )
 
     @Test
@@ -49,7 +50,7 @@ class CacheJsonTest {
     @Test
     fun restoresFilmDetailsWithoutOptionalFields() {
         val film = series().copy(episodes = emptyList(), position = null, ratings = null, favs = null)
-            .copy(folders = emptyList())
+            .copy(folders = emptyList(), cast = emptyList())
         val restored = CacheJson.details(CacheJson.details(film))
         assertThat("фильм без необязательных полей переживает кэш", restored, equalTo(film))
     }

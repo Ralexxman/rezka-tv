@@ -30,6 +30,7 @@
     <string name="bookmark_folders">Раздел закладок</string>
     <string name="bookmark_failed">Не удалось изменить закладки</string>
     <string name="on_site">Открыть на сайте</string>
+    <string name="cast">В ролях</string>
     <string name="play">Смотреть</string>
     <string name="resume">Продолжить</string>
     <string name="play_episode">Смотреть · %1$s</string>

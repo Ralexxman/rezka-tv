@@ -6,6 +6,7 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.leanback.widget.HorizontalGridView
 import dev.alaev.rezkatv.R
 import dev.alaev.rezkatv.rezka.player.PlayerActivity
 import kotlinx.coroutines.MainScope
@@ -30,6 +31,7 @@ class DetailsActivity : Activity() {
     private lateinit var watchedButton: TextView
     private lateinit var bookmarkButton: TextView
     private lateinit var watched: WatchedStore
+    private val cast = CardAdapter(onClick = { openPerson(it) })
 
     private var details: Details? = null
     private var translator: Translator? = null
@@ -65,6 +67,11 @@ class DetailsActivity : Activity() {
         watchedButton.setOnClickListener { details?.let { watched.toggle(it.id) }; updateButtons() }
         bookmarkButton.setOnClickListener { chooseBookmarkFolder() }
         findViewById<View>(R.id.site).setOnClickListener { openSite(url) }
+        findViewById<HorizontalGridView>(R.id.cast).apply {
+            horizontalSpacing = resources.getDimensionPixelSize(R.dimen.card_spacing)
+            pinFocusToStart(paddingStart)
+            adapter = cast
+        }
 
         client.cachedDetails(url)?.let { bind(it.value) }
         load()
@@ -105,6 +112,10 @@ class DetailsActivity : Activity() {
         setText(R.id.meta, d.meta)
         setText(R.id.ratings, d.ratings)
         description.text = d.description
+        cast.replace(d.cast)
+        val castVisibility = if (d.cast.isEmpty()) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.cast_label).visibility = castVisibility
+        findViewById<View>(R.id.cast).visibility = castVisibility
         if (d.poster.isNotEmpty()) Images.art(findViewById<ImageView>(R.id.art), d.poster, intent.getStringExtra(EXTRA_POSTER))
 
         val chosen = translator?.takeIf { sameTitle && d.translators.contains(it) }

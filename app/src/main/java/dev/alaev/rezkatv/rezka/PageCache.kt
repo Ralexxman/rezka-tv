@@ -76,6 +76,7 @@ object CacheJson {
         .put("poster", d.poster).put("desc", d.description).put("meta", d.meta).put("ratings", d.ratings ?: JSONObject.NULL)
         .put("favs", d.favs ?: JSONObject.NULL)
         .put("folders", JSONArray(d.folders.map(::folder)))
+        .put("cast", JSONArray(d.cast.map(::card)))
         .put("translators", JSONArray(d.translators.map {
             JSONObject().put("id", it.id).put("name", it.name).put("camrip", it.camrip).put("ads", it.ads).put("director", it.director)
         }))
@@ -112,6 +113,7 @@ object CacheJson {
                     BookmarkFolder(f.getString("id"), f.getString("name"), f.getBoolean("holds"))
                 }
             }.orEmpty(),
+            cast = o.optJSONArray("cast")?.let { cast -> (0 until cast.length()).map { card(cast.getJSONObject(it)) } }.orEmpty(),
         )
     }
 

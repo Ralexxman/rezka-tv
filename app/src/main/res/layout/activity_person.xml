@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingTop="32dp">
+
+        <TextView
+            android:id="@+id/person_name"
+            style="@style/PageTitle"
+            android:layout_marginStart="@dimen/screen_padding" />
+
+        <androidx.leanback.widget.VerticalGridView
+            android:id="@+id/person_titles"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:paddingStart="@dimen/screen_padding"
+            android:paddingTop="16dp"
+            android:paddingEnd="@dimen/screen_padding"
+            android:paddingBottom="24dp"
+            app:focusOutFront="true" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/person_status"
+        style="@style/Meta"
+        android:layout_gravity="center"
+        android:text="@string/loading" />
+</FrameLayout>
