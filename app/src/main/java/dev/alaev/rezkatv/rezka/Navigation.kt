@@ -19,7 +19,11 @@ fun Activity.detailsIntent(card: Card): Intent =
 fun Activity.openDetails(card: Card) = startActivity(detailsIntent(card))
 
 fun Activity.openPerson(card: Card) =
-    startActivity(Intent(this, PersonActivity::class.java).putExtra(EXTRA_URL, card.url).putExtra(EXTRA_TITLE, card.title))
+    startActivity(
+        Intent(this, PersonActivity::class.java)
+            .putExtra(EXTRA_URL, card.url)
+            .putExtra(EXTRA_TITLE, card.title),
+    )
 
 fun Activity.openSearch(query: String? = null) =
     startActivity(Intent(this, SearchActivity::class.java).putExtra(SearchActivity.EXTRA_QUERY, query))

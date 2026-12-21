@@ -113,7 +113,9 @@ object CacheJson {
                     BookmarkFolder(f.getString("id"), f.getString("name"), f.getBoolean("holds"))
                 }
             }.orEmpty(),
-            cast = o.optJSONArray("cast")?.let { cast -> (0 until cast.length()).map { card(cast.getJSONObject(it)) } }.orEmpty(),
+            cast = o.optJSONArray("cast")?.let { cast ->
+                (0 until cast.length()).map { card(cast.getJSONObject(it)) }
+            }.orEmpty(),
         )
     }
 
