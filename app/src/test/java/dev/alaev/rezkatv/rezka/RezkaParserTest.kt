@@ -174,4 +174,23 @@ class RezkaParserTest {
         val folders = details("film.html").folders
         assertThat("без входа разделов закладок нет", folders, empty())
     }
+
+    @Test
+    fun readsActorsWithPhotoAndPersonLinkButNotDirector() {
+        val cast = RezkaParser.details(fixture("series.html"), "https://rezka.test/series/action/300-x.html").cast
+        val shown = cast.map { listOf(it.title, it.url, it.poster, it.subtitle) }
+        val expected = listOf(
+            listOf("Тестовый Актёр", "https://rezka.test/person/5119-actor/", "https://static.test/5119.jpg", "Актер"),
+            listOf("Тестовая Актриса", "https://rezka.test/person/1481-actress/", "", "Актриса"),
+        )
+        assertThat("актёры по порядку, без фото — пустая ссылка, режиссёра нет", shown, equalTo(expected))
+    }
+
+    @Test
+    fun listsEveryPersonTitleOnceIncludingHiddenOnes() {
+        val page = RezkaParser.cards(fixture("person.html"), "https://rezka.test/person/5119-test-actor/")
+        val titles = page.cards.map { it.id + " " + it.title }
+        val expected = listOf("100 Тестовый фильм", "300 Тестовое шоу")
+        assertThat("фильмы актёра, скрытые тоже, без повторов", titles, equalTo(expected))
+    }
 }

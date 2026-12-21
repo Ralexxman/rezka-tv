@@ -29,6 +29,11 @@
             android:exported="false" />
 
         <activity
+            android:name=".rezka.PersonActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode"
+            android:exported="false" />
+
+        <activity
             android:name=".rezka.SearchActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode"
             android:exported="false" />

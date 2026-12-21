@@ -31,7 +31,7 @@ object RezkaParser {
                 subtitle = item.selectFirst(".b-content__inline_item-link div")?.text().orEmpty(),
                 badge = item.selectFirst(".b-content__inline_item-cover .info")?.text()?.ifBlank { null },
             )
-        }
+        }.distinctBy { it.id }
         val next = doc.selectFirst(".b-navigation__next")?.parent()?.takeIf { it.tagName() == "a" }?.absUrl("href")
         return Page(cards, next?.ifEmpty { null })
     }
@@ -89,6 +89,7 @@ object RezkaParser {
             position = init?.let { Position(it[2], it[3].toInt(), it[4].toInt()) },
             favs = FAVS.find(html)?.groupValues?.get(1)?.ifEmpty { null },
             folders = doc.select("#user-favorites-list .user-fav-check").map(::folder),
+            cast = doc.select(".person-name-item[itemprop=actor]").mapNotNull(::actor),
         )
     }
 
@@ -100,6 +101,13 @@ object RezkaParser {
             val episode = it.attr("data-episode_id").toIntOrNull() ?: return@mapNotNull null
             Episode(season, episode, it.text())
         }
+
+    private fun actor(item: Element): Card? {
+        val link = item.selectFirst("a") ?: return null
+        val name = link.text()
+        val photo = item.attr("data-photo").takeIf { it.startsWith("http") }.orEmpty()
+        return Card(item.attr("data-id"), link.absUrl("href"), name, photo, item.attr("data-job"), name)
+    }
 
     private fun folder(check: Element) = BookmarkFolder(
         id = check.attr("value"),
