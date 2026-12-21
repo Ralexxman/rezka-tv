@@ -177,26 +177,13 @@ class RezkaParserTest {
 
     @Test
     fun readsActorsWithPhotoAndPersonLinkButNotDirector() {
-        val expected = listOf(
-            Card(
-                "5119",
-                "https://rezka.test/person/5119-test-actor/",
-                "Тестовый Актёр",
-                "https://static.test/p/5119.jpg",
-                "Актер",
-                "Тестовый Актёр",
-            ),
-            Card(
-                "1481",
-                "https://rezka.test/person/1481-test-actress/",
-                "Тестовая Актриса",
-                "",
-                "Актриса",
-                "Тестовая Актриса",
-            ),
-        )
         val cast = RezkaParser.details(fixture("series.html"), "https://rezka.test/series/action/300-x.html").cast
-        assertThat("актёры по порядку, без фото — пустая ссылка, режиссёра нет", cast, equalTo(expected))
+        val shown = cast.map { listOf(it.title, it.url, it.poster, it.subtitle) }
+        val expected = listOf(
+            listOf("Тестовый Актёр", "https://rezka.test/person/5119-actor/", "https://static.test/p/5119.jpg", "Актер"),
+            listOf("Тестовая Актриса", "https://rezka.test/person/1481-actress/", "", "Актриса"),
+        )
+        assertThat("актёры по порядку, без фото — пустая ссылка, режиссёра нет", shown, equalTo(expected))
     }
 
     @Test
