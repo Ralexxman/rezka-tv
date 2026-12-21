@@ -186,9 +186,10 @@ class RezkaParserTest {
     }
 
     @Test
-    fun personPageListsEveryTitleOnceIncludingHiddenOnes() {
+    fun listsEveryPersonTitleOnceIncludingHiddenOnes() {
         val page = RezkaParser.cards(fixture("person.html"), "https://rezka.test/person/5119-test-actor/")
         val titles = page.cards.map { it.id + " " + it.title }
-        assertThat("фильмы актёра, скрытые тоже, без повторов", titles, equalTo(listOf("100 Тестовый фильм", "300 Тестовое шоу")))
+        val expected = listOf("100 Тестовый фильм", "300 Тестовое шоу")
+        assertThat("фильмы актёра, скрытые тоже, без повторов", titles, equalTo(expected))
     }
 }
