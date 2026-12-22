@@ -16,9 +16,9 @@ class PageCache(private val dir: File) {
     fun putPage(url: String, page: Page) = write("p:$url", CacheJson.page(page))
 
     fun details(url: String): Entry<Details>? =
-        read("d:$url")?.let { (json, time) -> runCatching { Entry(CacheJson.details(json), time) }.getOrNull() }
+        read("d2:$url")?.let { (json, time) -> runCatching { Entry(CacheJson.details(json), time) }.getOrNull() }
 
-    fun putDetails(url: String, details: Details) = write("d:$url", CacheJson.details(details))
+    fun putDetails(url: String, details: Details) = write("d2:$url", CacheJson.details(details))
 
     fun clear() {
         dir.listFiles()?.forEach { it.delete() }
