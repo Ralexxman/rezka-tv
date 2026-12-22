@@ -68,7 +68,7 @@ class RezkaParserTest {
         assertEquals("https://rezka.test/series/action/300-test-show-2019-latest.html", details.url)
         assertEquals("Тестовое шоу", details.title)
         assertEquals("The Test Show", details.originalTitle)
-        assertEquals("https://static.test/i/300-cover.jpg", details.poster)
+        assertEquals("https://static.test/i/300-big.jpg", details.poster)
         assertEquals("Короткое описание для теста.", details.description)
         assertEquals("2019 · США · Боевики, Драмы · 60 мин.", details.meta)
         assertEquals("IMDb 8.5 · КП 8.21", details.ratings)
@@ -89,7 +89,17 @@ class RezkaParserTest {
         assertEquals("2008 · США", details.meta)
         assertNull(details.ratings)
         assertNull(details.originalTitle)
-        assertEquals("https://rezka.test/i/400-cover.jpg", details.poster)
+        assertEquals("https://rezka.test/i/400-big.jpg", details.poster)
+    }
+
+    @Test
+    fun usesPageImageWhenPosterHasNoLinkToOriginal() {
+        val expected = "https://rezka.test/i/400-cover.jpg"
+        val html = """<div class="b-sidecover"><img src="/i/400-cover.jpg" alt="" /></div>"""
+
+        val details = RezkaParser.details(html, "https://rezka.test/films/fiction/400-test-trip-2008.html")
+
+        assertThat("постер без ссылки на оригинал", details.poster, equalTo(expected))
     }
 
     @Test
@@ -105,7 +115,7 @@ class RezkaParserTest {
             details.translators,
         )
         assertEquals("11111111-2222-3333-4444-555555555555", details.favs)
-        assertEquals("https://rezka.test/i/500-cover.jpg", details.poster)
+        assertEquals("https://rezka.test/i/500-big.jpg", details.poster)
         assertFalse(details.isSeries)
     }
 
