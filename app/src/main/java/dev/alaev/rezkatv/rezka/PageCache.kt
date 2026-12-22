@@ -67,8 +67,7 @@ object CacheJson {
 
     fun page(json: String): Page {
         val obj = JSONObject(json)
-        val cards = obj.getJSONArray("cards")
-        return Page((0 until cards.length()).map { card(cards.getJSONObject(it)) }, obj.optStringOrNull("next"))
+        return Page(cards(obj.getJSONArray("cards")), obj.optStringOrNull("next"))
     }
 
     fun details(d: Details): String = JSONObject()
@@ -77,6 +76,7 @@ object CacheJson {
         .put("favs", d.favs ?: JSONObject.NULL)
         .put("folders", JSONArray(d.folders.map(::folder)))
         .put("cast", JSONArray(d.cast.map(::card)))
+        .put("lists", JSONArray(d.lists.map(::card)))
         .put("translators", JSONArray(d.translators.map {
             JSONObject().put("id", it.id).put("name", it.name).put("camrip", it.camrip).put("ads", it.ads).put("director", it.director)
         }))
@@ -113,9 +113,8 @@ object CacheJson {
                     BookmarkFolder(f.getString("id"), f.getString("name"), f.getBoolean("holds"))
                 }
             }.orEmpty(),
-            cast = o.optJSONArray("cast")?.let { cast ->
-                (0 until cast.length()).map { card(cast.getJSONObject(it)) }
-            }.orEmpty(),
+            cast = cards(o.optJSONArray("cast")),
+            lists = cards(o.optJSONArray("lists")),
         )
     }
 
@@ -124,6 +123,9 @@ object CacheJson {
     private fun card(c: Card) = JSONObject()
         .put("id", c.id).put("url", c.url).put("title", c.title).put("poster", c.poster)
         .put("sub", c.subtitle).put("badge", c.badge ?: JSONObject.NULL)
+
+    private fun cards(array: JSONArray?) =
+        array?.let { (0 until it.length()).map { i -> card(it.getJSONObject(i)) } }.orEmpty()
 
     private fun card(o: JSONObject) = Card(
         id = o.getString("id"),
