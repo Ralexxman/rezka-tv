@@ -199,6 +199,17 @@ class RezkaParserTest {
     }
 
     @Test
+    fun readsFranchiseFromFirstPartWithoutLinkForCurrent() {
+        val shown = details("film.html").franchise.map { listOf(it.title, it.subtitle, it.url) }
+        val expected = listOf(
+            listOf("Тестовое начало", "2001", "https://rezka.test/films/fiction/401-test-start-2001.html"),
+            listOf("Тестовое путешествие", "2008", ""),
+            listOf("Тестовое возвращение", "2012", "https://rezka.test/films/fiction/402-test-return-2012.html"),
+        )
+        assertThat("части от первой к последней, у текущей нет ссылки", shown, equalTo(expected))
+    }
+
+    @Test
     fun listsEveryPersonTitleOnceIncludingHiddenOnes() {
         val page = RezkaParser.cards(fixture("person.html"), "https://rezka.test/person/5119-test-actor/")
         val titles = page.cards.map { it.id + " " + it.title }

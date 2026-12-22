@@ -77,6 +77,7 @@ object CacheJson {
         .put("folders", JSONArray(d.folders.map(::folder)))
         .put("cast", JSONArray(d.cast.map(::card)))
         .put("lists", JSONArray(d.lists.map(::card)))
+        .put("franchise", JSONArray(d.franchise.map(::card)))
         .put("translators", JSONArray(d.translators.map {
             JSONObject().put("id", it.id).put("name", it.name).put("camrip", it.camrip).put("ads", it.ads).put("director", it.director)
         }))
@@ -115,6 +116,7 @@ object CacheJson {
             }.orEmpty(),
             cast = cards(o.optJSONArray("cast")),
             lists = cards(o.optJSONArray("lists")),
+            franchise = cards(o.optJSONArray("franchise")),
         )
     }
 
