@@ -112,7 +112,7 @@ object RezkaParser {
     }
 
     private fun list(link: Element): Card {
-        val place = (link.nextSibling() as? TextNode)?.text()?.trim().orEmpty().removeSurrounding("(", ")")
+        val place = (link.nextSibling() as? TextNode)?.text().orEmpty().substringAfter("(", "").substringBefore(")")
         val url = link.absUrl("href")
         return Card(url, url, link.text(), "", place, null)
     }

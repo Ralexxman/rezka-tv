@@ -193,6 +193,7 @@ class RezkaParserTest {
             listOf("Лучшие драмы 2008 года", "1 место", "https://rezka.test/films/best/drama/2008/"),
             listOf("Лучшие зарубежные фильмы 2008 года", "40 место", "https://rezka.test/films/best/foreign/2008/"),
             listOf("Тестовая вселенная", "", "https://rezka.test/collections/798-test/"),
+            listOf("Тестовые комиксы", "", "https://rezka.test/collections/799-test/"),
         )
         assertThat("сначала списки с местом, потом подборки без места", shown, equalTo(expected))
     }
