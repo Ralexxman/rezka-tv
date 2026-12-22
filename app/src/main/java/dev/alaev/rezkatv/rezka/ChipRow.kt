@@ -17,6 +17,10 @@ class ChipRow(private val label: View, private val grid: HorizontalGridView, pri
         grid.visibility = visibility
         if (all == cards) return
         cards = all
-        grid.adapter = ChipAdapter(all.map { it.caption }, layout = R.layout.item_chip) { onClick(all[it]) }
+        val current = all.indexOfFirst { it.url.isEmpty() }
+        grid.adapter = ChipAdapter(all.map { it.caption }, current, R.layout.item_chip) {
+            if (it != current) onClick(all[it])
+        }
+        grid.selectedPosition = current.coerceAtLeast(0)
     }
 }

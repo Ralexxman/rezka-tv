@@ -32,6 +32,7 @@ class DetailsActivity : Activity() {
     private lateinit var bookmarkButton: TextView
     private lateinit var watched: WatchedStore
     private lateinit var lists: ChipRow
+    private lateinit var franchise: ChipRow
     private val cast = CardAdapter(onClick = { openTitles(it) })
 
     private var details: Details? = null
@@ -73,6 +74,7 @@ class DetailsActivity : Activity() {
             pinFocusToStart(paddingStart)
             adapter = cast
         }
+        franchise = ChipRow(findViewById(R.id.franchise_label), findViewById(R.id.franchise)) { openDetails(it) }
         lists = ChipRow(findViewById(R.id.lists_label), findViewById(R.id.lists)) { openTitles(it) }
 
         client.cachedDetails(url)?.let { bind(it.value) }
@@ -118,6 +120,7 @@ class DetailsActivity : Activity() {
         val castVisibility = if (d.cast.isEmpty()) View.GONE else View.VISIBLE
         findViewById<View>(R.id.cast_label).visibility = castVisibility
         findViewById<View>(R.id.cast).visibility = castVisibility
+        franchise.show(d.franchise)
         lists.show(d.lists)
         if (d.poster.isNotEmpty()) Images.art(findViewById<ImageView>(R.id.art), d.poster, intent.getStringExtra(EXTRA_POSTER))
 

@@ -92,6 +92,7 @@ object RezkaParser {
             folders = doc.select("#user-favorites-list .user-fav-check").map(::folder),
             cast = doc.select(".person-name-item[itemprop=actor]").mapNotNull(::actor),
             lists = listOf("best", "collections").flatMap { doc.select(".b-post__info a[href*=/$it/]") }.map(::list),
+            franchise = doc.select(".b-post__partcontent_item").map(::part).reversed(),
         )
     }
 
@@ -115,6 +116,11 @@ object RezkaParser {
         val place = (link.nextSibling() as? TextNode)?.text().orEmpty().substringAfter("(", "").substringBefore(")")
         val url = link.absUrl("href")
         return Card(url, url, link.text(), "", place, null)
+    }
+
+    private fun part(item: Element): Card {
+        val url = item.absUrl("data-url")
+        return Card(url, url, item.select(".title").text(), "", item.select(".year").text().removeSuffix(" год"), null)
     }
 
     private fun folder(check: Element) = BookmarkFolder(
