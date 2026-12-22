@@ -146,6 +146,26 @@
         android:paddingEnd="@dimen/screen_padding"
         android:paddingBottom="12dp"
         android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/lists_label"
+        style="@style/SectionLabel"
+        android:layout_marginStart="@dimen/screen_padding"
+        android:layout_marginTop="16dp"
+        android:text="@string/lists"
+        android:visibility="gone" />
+
+    <androidx.leanback.widget.HorizontalGridView
+        android:id="@+id/lists"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/chip_row_height"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/screen_padding"
+        android:paddingTop="12dp"
+        android:paddingEnd="@dimen/screen_padding"
+        android:paddingBottom="12dp"
+        android:visibility="gone" />
     </LinearLayout>
     </ScrollView>
 

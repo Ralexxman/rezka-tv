@@ -9,12 +9,12 @@
         android:paddingTop="32dp">
 
         <TextView
-            android:id="@+id/person_name"
+            android:id="@+id/titles_heading"
             style="@style/PageTitle"
             android:layout_marginStart="@dimen/screen_padding" />
 
         <androidx.leanback.widget.VerticalGridView
-            android:id="@+id/person_titles"
+            android:id="@+id/titles_grid"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipChildren="false"
@@ -27,7 +27,7 @@
     </LinearLayout>
 
     <TextView
-        android:id="@+id/person_status"
+        android:id="@+id/titles_status"
         style="@style/Meta"
         android:layout_gravity="center"
         android:text="@string/loading" />
