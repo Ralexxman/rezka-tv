@@ -18,8 +18,8 @@ fun Activity.detailsIntent(card: Card): Intent =
 
 fun Activity.openDetails(card: Card) = startActivity(detailsIntent(card))
 
-fun Activity.openPerson(card: Card) = startActivity(
-    Intent(this, PersonActivity::class.java)
+fun Activity.openTitles(card: Card) = startActivity(
+    Intent(this, TitlesActivity::class.java)
         .putExtra(EXTRA_URL, card.url)
         .putExtra(EXTRA_TITLE, card.title),
 )

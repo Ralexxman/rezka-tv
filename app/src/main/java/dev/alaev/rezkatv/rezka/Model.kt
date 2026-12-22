@@ -7,7 +7,9 @@ data class Card(
     val poster: String,
     val subtitle: String,
     val badge: String?,
-)
+) {
+    val caption get() = listOf(title, subtitle).filter { it.isNotEmpty() }.joinToString(" · ")
+}
 
 data class Page(val cards: List<Card>, val nextUrl: String?)
 

@@ -29,7 +29,7 @@
             android:exported="false" />
 
         <activity
-            android:name=".rezka.PersonActivity"
+            android:name=".rezka.TitlesActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode"
             android:exported="false" />
 

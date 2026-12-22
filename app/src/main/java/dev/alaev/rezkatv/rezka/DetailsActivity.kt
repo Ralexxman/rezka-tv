@@ -31,7 +31,8 @@ class DetailsActivity : Activity() {
     private lateinit var watchedButton: TextView
     private lateinit var bookmarkButton: TextView
     private lateinit var watched: WatchedStore
-    private val cast = CardAdapter(onClick = { openPerson(it) })
+    private lateinit var lists: ChipRow
+    private val cast = CardAdapter(onClick = { openTitles(it) })
 
     private var details: Details? = null
     private var translator: Translator? = null
@@ -72,6 +73,7 @@ class DetailsActivity : Activity() {
             pinFocusToStart(paddingStart)
             adapter = cast
         }
+        lists = ChipRow(findViewById(R.id.lists_label), findViewById(R.id.lists)) { openTitles(it) }
 
         client.cachedDetails(url)?.let { bind(it.value) }
         load()
@@ -116,6 +118,7 @@ class DetailsActivity : Activity() {
         val castVisibility = if (d.cast.isEmpty()) View.GONE else View.VISIBLE
         findViewById<View>(R.id.cast_label).visibility = castVisibility
         findViewById<View>(R.id.cast).visibility = castVisibility
+        lists.show(d.lists)
         if (d.poster.isNotEmpty()) Images.art(findViewById<ImageView>(R.id.art), d.poster, intent.getStringExtra(EXTRA_POSTER))
 
         val chosen = translator?.takeIf { sameTitle && d.translators.contains(it) }
