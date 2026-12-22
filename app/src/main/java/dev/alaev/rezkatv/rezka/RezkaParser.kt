@@ -81,7 +81,7 @@ object RezkaParser {
             url = url.substringBefore('#'),
             title = doc.selectFirst(".b-post__title h1")?.text().orEmpty(),
             originalTitle = doc.selectFirst(".b-post__origtitle")?.text()?.ifBlank { null },
-            poster = doc.selectFirst(".b-sidecover img")?.absUrl("src").orEmpty(),
+            poster = originalPoster(doc) ?: doc.selectFirst(".b-sidecover img")?.absUrl("src").orEmpty(),
             description = doc.selectFirst(".b-post__description_text")?.text().orEmpty(),
             meta = meta,
             ratings = ratings,
@@ -104,6 +104,9 @@ object RezkaParser {
             val episode = it.attr("data-episode_id").toIntOrNull() ?: return@mapNotNull null
             Episode(season, episode, it.text())
         }
+
+    private fun originalPoster(doc: Element): String? =
+        doc.selectFirst(".b-sidecover a")?.absUrl("href")?.ifEmpty { null }
 
     private fun actor(item: Element): Card? {
         val link = item.selectFirst("a") ?: return null
