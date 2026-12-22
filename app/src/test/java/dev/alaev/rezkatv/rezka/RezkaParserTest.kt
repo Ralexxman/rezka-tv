@@ -187,6 +187,17 @@ class RezkaParserTest {
     }
 
     @Test
+    fun readsRankedListsBeforeCollections() {
+        val shown = details("film.html").lists.map { listOf(it.title, it.subtitle, it.url) }
+        val expected = listOf(
+            listOf("Лучшие драмы 2008 года", "1 место", "https://rezka.test/films/best/drama/2008/"),
+            listOf("Лучшие зарубежные фильмы 2008 года", "40 место", "https://rezka.test/films/best/foreign/2008/"),
+            listOf("Тестовая вселенная", "", "https://rezka.test/collections/798-test/"),
+        )
+        assertThat("сначала списки с местом, потом подборки без места", shown, equalTo(expected))
+    }
+
+    @Test
     fun listsEveryPersonTitleOnceIncludingHiddenOnes() {
         val page = RezkaParser.cards(fixture("person.html"), "https://rezka.test/person/5119-test-actor/")
         val titles = page.cards.map { it.id + " " + it.title }

@@ -42,6 +42,7 @@ data class Details(
     val favs: String? = null,
     val folders: List<BookmarkFolder> = emptyList(),
     val cast: List<Card> = emptyList(),
+    val lists: List<Card> = emptyList(),
 ) {
     val isSeries get() = episodes.isNotEmpty()
     val bookmarked get() = folders.any { it.holds }

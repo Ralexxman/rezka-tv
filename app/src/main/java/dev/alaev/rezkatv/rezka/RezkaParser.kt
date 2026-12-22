@@ -3,6 +3,7 @@ package dev.alaev.rezkatv.rezka
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
+import org.jsoup.nodes.TextNode
 
 object RezkaParser {
 
@@ -90,6 +91,7 @@ object RezkaParser {
             favs = FAVS.find(html)?.groupValues?.get(1)?.ifEmpty { null },
             folders = doc.select("#user-favorites-list .user-fav-check").map(::folder),
             cast = doc.select(".person-name-item[itemprop=actor]").mapNotNull(::actor),
+            lists = listOf("best", "collections").flatMap { doc.select(".b-post__info a[href*=/$it/]") }.map(::list),
         )
     }
 
@@ -107,6 +109,12 @@ object RezkaParser {
         val name = link.text()
         val photo = item.attr("data-photo").takeIf { it.startsWith("http") }.orEmpty()
         return Card(item.attr("data-id"), link.absUrl("href"), name, photo, item.attr("data-job"), name)
+    }
+
+    private fun list(link: Element): Card {
+        val place = (link.nextSibling() as? TextNode)?.text()?.trim().orEmpty().removeSurrounding("(", ")")
+        val url = link.absUrl("href")
+        return Card(url, url, link.text(), "", place, null)
     }
 
     private fun folder(check: Element) = BookmarkFolder(
