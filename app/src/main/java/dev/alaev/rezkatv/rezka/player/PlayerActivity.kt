@@ -91,6 +91,7 @@ class PlayerActivity : FragmentActivity() {
     private lateinit var episodesPanel: EpisodesPanel
     private lateinit var choicePanel: ChoicePanel
     private lateinit var subtitlesView: SubtitleView
+    private lateinit var garland: View
     private lateinit var loadingView: View
     private lateinit var loadingTitle: TextView
     private lateinit var loadingInfo: TextView
@@ -141,10 +142,11 @@ class PlayerActivity : FragmentActivity() {
     private val hideOsd = Runnable { osd.visibility = View.GONE }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        settings = Settings(this)
+        setTheme(PlayerTheme.of(settings.newYear))
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_player)
         client = RezkaClient.get(this)
-        settings = Settings(this)
         resume = ResumeStore(this)
         sessions = SessionStore(this)
         loader = Loader(this, null)
@@ -152,6 +154,7 @@ class PlayerActivity : FragmentActivity() {
         episodesPanel = EpisodesPanel(findViewById(R.id.episodes_panel))
         choicePanel = ChoicePanel(findViewById(R.id.choice_panel))
         subtitlesView = findViewById(R.id.subtitles)
+        garland = findViewById(R.id.garland)
         loadingView = findViewById(R.id.loading)
         loadingTitle = findViewById(R.id.loading_title)
         loadingInfo = findViewById(R.id.loading_info)
@@ -172,11 +175,16 @@ class PlayerActivity : FragmentActivity() {
         supportFragmentManager.beginTransaction().replace(R.id.playback, fragment).commitNow()
         fragment.backgroundType = PlaybackSupportFragment.BG_LIGHT
         fragment.setFadeCompleteListener(object : PlaybackSupportFragment.OnFadeCompleteListener() {
-            override fun onFadeInComplete() = subtitlesView.setBottomPaddingFraction(SUBTITLES_ABOVE_CONTROLS)
-            override fun onFadeOutComplete() = subtitlesView.setBottomPaddingFraction(SUBTITLES_BOTTOM)
+            override fun onFadeInComplete() = onControlsFaded(SUBTITLES_ABOVE_CONTROLS, garlandAlpha = 1f)
+            override fun onFadeOutComplete() = onControlsFaded(SUBTITLES_BOTTOM, garlandAlpha = 0f)
         })
 
         load()
+    }
+
+    private fun onControlsFaded(subtitlesPadding: Float, garlandAlpha: Float) {
+        subtitlesView.setBottomPaddingFraction(subtitlesPadding)
+        garland.animate().alpha(garlandAlpha)
     }
 
     override fun onStart() {

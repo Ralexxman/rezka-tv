@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <attr name="playerGarland" format="reference" />
+    <attr name="playerLoadingBackground" format="reference" />
+
     <style name="Theme.RezkaTv" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:colorAccent">@color/accent</item>
@@ -32,6 +35,16 @@
         <item name="playbackControlsAutoHideTickleTimeout">5000</item>
         <item name="detailsDescriptionTitleStyle">@style/PlayerTitle</item>
         <item name="detailsDescriptionSubtitleStyle">@style/PlayerSubtitle</item>
+        <item name="playerGarland">@android:color/transparent</item>
+        <item name="playerLoadingBackground">@android:color/black</item>
+    </style>
+
+    <style name="Theme.RezkaTv.Player.NewYear">
+        <item name="android:colorAccent">@color/new_year</item>
+        <item name="playbackProgressPrimaryColor">@color/new_year</item>
+        <item name="playbackControlsIconHighlightColor">@color/new_year</item>
+        <item name="playerGarland">@drawable/garland</item>
+        <item name="playerLoadingBackground">@drawable/new_year_loading</item>
     </style>
 
     <style name="PlayerTitle" parent="@style/Widget.Leanback.DetailsDescriptionTitleStyle">

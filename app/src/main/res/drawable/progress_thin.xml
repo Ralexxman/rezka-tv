@@ -8,7 +8,7 @@
     <item android:id="@android:id/progress">
         <clip>
             <shape>
-                <solid android:color="@color/accent" />
+                <solid android:color="?android:attr/colorAccent" />
             </shape>
         </clip>
     </item>
