@@ -19,6 +19,7 @@ class Settings(context: Context) {
     val autoplayNext: Boolean get() = prefs.getBoolean(KEY_AUTOPLAY, true)
     val seekStepMs: Long get() = seekStepMs(prefs.getString(KEY_SEEK_STEP, null))
     val liteMode: Boolean get() = prefs.getBoolean(KEY_LITE, false)
+    val newYear: Boolean get() = prefs.getBoolean(KEY_NEW_YEAR, false)
     val cacheGb: Int get() = (prefs.getString(KEY_CACHE_GB, null)?.toIntOrNull() ?: DEFAULT_CACHE_GB).coerceIn(1, 8)
     val baseUrl: String
         get() {
@@ -34,6 +35,7 @@ class Settings(context: Context) {
         const val KEY_AUTOPLAY = "autoplay_next"
         const val KEY_SEEK_STEP = "seek_step"
         const val KEY_LITE = "lite_mode"
+        const val KEY_NEW_YEAR = "new_year"
         const val KEY_CACHE_GB = "cache_gb"
         const val KEY_MIRROR = "mirror"
         const val AUTO = "auto"

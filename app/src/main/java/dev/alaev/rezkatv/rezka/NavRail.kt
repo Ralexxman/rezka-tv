@@ -10,6 +10,7 @@ import dev.alaev.rezkatv.R
 enum class Section(val label: Int, val icon: Int, val category: Category? = null) {
     SEARCH(R.string.nav_search, R.drawable.ic_search),
     HOME(R.string.nav_home, R.drawable.ic_home),
+    NEW_YEAR(R.string.nav_new_year, R.drawable.ic_new_year, Category.NEW_YEAR),
     SERIES(R.string.nav_series, R.drawable.ic_series, Category.SERIES),
     FILMS(R.string.nav_films, R.drawable.ic_films, Category.FILMS),
     CARTOONS(R.string.nav_cartoons, R.drawable.ic_cartoons, Category.CARTOONS),
@@ -18,11 +19,17 @@ enum class Section(val label: Int, val icon: Int, val category: Category? = null
     TOP(R.string.nav_top, R.drawable.ic_top),
     OSCAR(R.string.nav_oscar, R.drawable.ic_award),
     SETTINGS(R.string.nav_settings, R.drawable.ic_settings),
+    ;
+
+    companion object {
+        fun visible(newYear: Boolean) = entries.filter { newYear || it != NEW_YEAR }
+    }
 }
 
 class NavRail(
     private val container: LinearLayout,
     private val scrim: View,
+    sections: List<Section>,
     private val onSelect: (Section) -> Unit,
     private val onExpand: () -> Unit = {},
 ) {
@@ -38,7 +45,7 @@ class NavRail(
 
     init {
         val inflater = LayoutInflater.from(container.context)
-        items = Section.entries.associateWith { section ->
+        items = sections.associateWith { section ->
             val item = inflater.inflate(R.layout.item_rail, container, false)
             item.findViewById<ImageView>(R.id.icon).setImageResource(section.icon)
             item.findViewById<TextView>(R.id.label).setText(section.label)

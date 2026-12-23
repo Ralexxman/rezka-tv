@@ -31,6 +31,7 @@ class BrowseActivity : Activity() {
     private lateinit var root: BrowseFrameLayout
 
     private var liteMode = false
+    private var newYear = false
     private var baseUrl = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,6 +40,7 @@ class BrowseActivity : Activity() {
         settings = Settings(this)
         client = RezkaClient.get(this)
         liteMode = settings.liteMode
+        newYear = settings.newYear
         baseUrl = client.baseUrl
         setContentView(R.layout.activity_browse)
 
@@ -50,7 +52,12 @@ class BrowseActivity : Activity() {
         val marks = TitleMarks(this, client)
         top = TopPage(this, client, scope, marks, choice)
         oscar = OscarPage(this, client, scope, marks)
-        rail = NavRail(findViewById(R.id.rail), findViewById(R.id.rail_scrim), ::onSection) { ListsAssets.preload(this) }
+        rail = NavRail(
+            findViewById(R.id.rail),
+            findViewById(R.id.rail_scrim),
+            Section.visible(newYear),
+            ::onSection,
+        ) { ListsAssets.preload(this) }
 
         root.onFocusSearchListener = BrowseFrameLayout.OnFocusSearchListener { focused, direction ->
             when {
@@ -79,7 +86,8 @@ class BrowseActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (settings.liteMode != liteMode || RezkaClient.baseUrl(this) != baseUrl) recreate()
+        val modeChanged = settings.liteMode != liteMode || settings.newYear != newYear
+        if (modeChanged || RezkaClient.baseUrl(this) != baseUrl) recreate()
     }
 
     override fun onDestroy() {
