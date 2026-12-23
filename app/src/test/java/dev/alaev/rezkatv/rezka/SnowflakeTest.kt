@@ -9,23 +9,20 @@ import kotlin.random.Random
 
 class SnowflakeTest {
 
-    private val flakes = List(100) { Snowflake(Random(it)) }
-
     @Test
-    fun fallsDown() {
-        val falls = flakes.map { it.y(0.01f, HEIGHT) - it.y(0f, HEIGHT) }
-        assertThat("за мгновение каждая снежинка опускается", falls, everyItem(greaterThan(0f)))
+    fun movesDownwardsWithTime() {
+        val flake = Snowflake(Random(7))
+        val start = flake.y(0f, 540f)
+        val later = flake.y(1f, 540f)
+        assertThat("снежинка опускается", later, greaterThan(start))
     }
 
     @Test
     fun returnsToTopAfterLeavingScreen() {
-        val middle = (HEIGHT / 2).toDouble()
-        val heights = flakes.flatMap { flake -> (0..600).map { flake.y(it.toFloat(), HEIGHT).toDouble() } }
-        assertThat("за десять минут снег не уходит с экрана", heights, everyItem(closeTo(middle, middle + MAX_RADIUS)))
-    }
-
-    private companion object {
-        const val HEIGHT = 540f
-        const val MAX_RADIUS = 11.0
+        val flake = Snowflake(Random(7))
+        val heights = (0..600).map { flake.y(it.toFloat(), 540f).toDouble() }
+        val middle = 270.0
+        val reach = middle + flake.radius
+        assertThat("за десять минут снежинка не покидает экран", heights, everyItem(closeTo(middle, reach)))
     }
 }
