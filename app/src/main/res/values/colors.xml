@@ -4,6 +4,7 @@
     <color name="surface">#161B23</color>
     <color name="tile">#1E2530</color>
     <color name="accent">#FFB300</color>
+    <color name="new_year">#FF5252</color>
     <color name="accent_dim">#33FFB300</color>
     <color name="error">#FF7B6B</color>
     <color name="text">#FFFFFF</color>

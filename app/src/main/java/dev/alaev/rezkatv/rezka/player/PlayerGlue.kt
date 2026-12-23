@@ -54,7 +54,6 @@ class PlayerGlue(
 
     override fun onCreateRowPresenter(): PlaybackRowPresenter =
         (super.onCreateRowPresenter() as PlaybackTransportRowPresenter).apply {
-            progressColor = context.getColor(R.color.accent)
             secondaryProgressColor = 0x66FFFFFF
         }
 
