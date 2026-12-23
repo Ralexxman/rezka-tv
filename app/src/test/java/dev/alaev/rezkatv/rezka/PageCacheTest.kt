@@ -22,4 +22,17 @@ class PageCacheTest {
 
         assertThat("запись прежнего формата с уменьшенным постером", cached, expected)
     }
+
+    @Test
+    fun ignoresPagesSavedWithoutNextFolder(@TempDir dir: File) {
+        val url = "https://r.test/favorites/"
+        val expected = nullValue()
+        val hash = MessageDigest.getInstance("SHA-1").digest("p:$url".toByteArray())
+        val name = hash.joinToString("") { "%02x".format(it) }
+        File(dir, name).writeText(CacheJson.page(Page(emptyList(), null)))
+
+        val cached = PageCache(dir).page(url)
+
+        assertThat("запись прежнего формата без следующей папки", cached, expected)
+    }
 }

@@ -3,6 +3,7 @@ package dev.alaev.rezkatv.rezka
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.empty
 import org.hamcrest.Matchers.equalTo
+import org.hamcrest.Matchers.nullValue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -225,5 +226,32 @@ class RezkaParserTest {
         val titles = page.cards.map { it.id + " " + it.title }
         val expected = listOf("100 Тестовый фильм", "300 Тестовое шоу")
         assertThat("фильмы актёра, скрытые тоже, без повторов", titles, equalTo(expected))
+    }
+
+    @Test
+    fun continuesBookmarksWithNextFolder() {
+        val expected = "https://rezka.test/favorites/9/"
+        val page = RezkaParser.cards(fixture("favorites.html"), "https://rezka.test/favorites/")
+        assertThat("после папки закладок идёт следующая", page.nextUrl, equalTo(expected))
+    }
+
+    @Test
+    fun finishesFolderPagesBeforeNextFolder() {
+        val expected = "https://rezka.test/favorites/7/page/2/"
+        val more = """<a href="$expected"><span class="b-navigation__next"></span></a></body>"""
+        val html = fixture("favorites.html").replace("</body>", more)
+        val page = RezkaParser.cards(html, "https://rezka.test/favorites/")
+        assertThat("сначала страницы текущей папки", page.nextUrl, equalTo(expected))
+    }
+
+    @Test
+    fun endsBookmarksAfterLastFolder() {
+        val expected = nullValue()
+        val last = "link\" href=\"https://rezka.test/favorites/9/"
+        val html = fixture("favorites.html")
+            .replace("link active", "link")
+            .replace(last, last.replace("link\"", "link active\""))
+        val page = RezkaParser.cards(html, "https://rezka.test/favorites/9/")
+        assertThat("за последней папкой ничего нет", page.nextUrl, expected)
     }
 }
