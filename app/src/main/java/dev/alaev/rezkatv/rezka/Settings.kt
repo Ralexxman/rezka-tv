@@ -20,6 +20,7 @@ class Settings(context: Context) {
     val seekStepMs: Long get() = seekStepMs(prefs.getString(KEY_SEEK_STEP, null))
     val liteMode: Boolean get() = prefs.getBoolean(KEY_LITE, false)
     val newYear: Boolean get() = prefs.getBoolean(KEY_NEW_YEAR, false)
+    val snow: Boolean get() = newYear && !liteMode
     val cacheGb: Int get() = (prefs.getString(KEY_CACHE_GB, null)?.toIntOrNull() ?: DEFAULT_CACHE_GB).coerceIn(1, 8)
     val baseUrl: String
         get() {

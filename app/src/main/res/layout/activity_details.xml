@@ -25,6 +25,11 @@
             android:background="@drawable/fade_bottom" />
     </FrameLayout>
 
+    <dev.alaev.rezkatv.rezka.SnowView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
+
     <dev.alaev.rezkatv.rezka.MarginScrollView
         android:id="@+id/scroll"
         android:layout_width="match_parent"

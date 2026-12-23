@@ -106,7 +106,7 @@
     <string name="pref_lite">Облегчённый режим</string>
     <string name="pref_lite_summary">Без большой обложки и с меньшим числом рядов</string>
     <string name="pref_new_year">Новогодний режим</string>
-    <string name="pref_new_year_summary">Новогодние фильмы в меню и праздничный плеер</string>
+    <string name="pref_new_year_summary">Снегопад, новогодние фильмы в меню и праздничный плеер</string>
     <string name="pref_site">Сайт</string>
     <string name="pref_mirror">Зеркало</string>
     <string name="pref_login">Войти</string>
