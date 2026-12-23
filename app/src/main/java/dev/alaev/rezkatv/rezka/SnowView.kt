@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
+import dev.alaev.rezkatv.R
 import kotlin.random.Random
 
 class SnowView(context: Context, attrs: AttributeSet) : View(context, attrs) {
@@ -45,31 +46,15 @@ class SnowView(context: Context, attrs: AttributeSet) : View(context, attrs) {
 
     private fun drawCrystal(): Bitmap {
         val bitmap = Bitmap.createBitmap(CRYSTAL_SIZE, CRYSTAL_SIZE, Bitmap.Config.ARGB_8888)
-        val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
-            strokeWidth = CRYSTAL_SIZE * 0.05f
-            strokeCap = Paint.Cap.ROUND
-        }
-        val centre = CRYSTAL_SIZE / 2f
-        val canvas = Canvas(bitmap)
-        canvas.translate(centre, centre)
-        repeat(ARMS) {
-            canvas.drawLine(0f, 0f, 0f, -centre * 0.92f, pen)
-            canvas.drawBranches(centre * 0.4f, centre * 0.22f, pen)
-            canvas.drawBranches(centre * 0.65f, centre * 0.2f, pen)
-            canvas.rotate(360f / ARMS)
+        requireNotNull(context.getDrawable(R.drawable.snowflake)).apply {
+            setBounds(0, 0, CRYSTAL_SIZE, CRYSTAL_SIZE)
+            draw(Canvas(bitmap))
         }
         return bitmap
     }
 
-    private fun Canvas.drawBranches(from: Float, length: Float, pen: Paint) {
-        drawLine(0f, -from, -length, -from - length, pen)
-        drawLine(0f, -from, length, -from - length, pen)
-    }
-
     private companion object {
         const val FLAKES = 60
-        const val ARMS = 6
         const val CRYSTAL_SIZE = 96
         const val OPAQUE = 255
         const val NANOS_IN_SECOND = 1_000_000_000f
