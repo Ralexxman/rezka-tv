@@ -11,9 +11,10 @@ class PageCache(private val dir: File) {
         fun age(now: Long = System.currentTimeMillis()) = now - savedAt
     }
 
-    fun page(url: String): Entry<Page>? = read("p:$url")?.let { (json, time) -> runCatching { Entry(CacheJson.page(json), time) }.getOrNull() }
+    fun page(url: String): Entry<Page>? =
+        read("p2:$url")?.let { (json, time) -> runCatching { Entry(CacheJson.page(json), time) }.getOrNull() }
 
-    fun putPage(url: String, page: Page) = write("p:$url", CacheJson.page(page))
+    fun putPage(url: String, page: Page) = write("p2:$url", CacheJson.page(page))
 
     fun details(url: String): Entry<Details>? =
         read("d2:$url")?.let { (json, time) -> runCatching { Entry(CacheJson.details(json), time) }.getOrNull() }

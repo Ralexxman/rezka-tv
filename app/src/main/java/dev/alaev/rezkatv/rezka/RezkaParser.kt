@@ -34,7 +34,13 @@ object RezkaParser {
             )
         }.distinctBy { it.id }
         val next = doc.selectFirst(".b-navigation__next")?.parent()?.takeIf { it.tagName() == "a" }?.absUrl("href")
-        return Page(cards, next?.ifEmpty { null })
+        return Page(cards, next?.ifEmpty { null } ?: nextFolder(html, baseUrl))
+    }
+
+    private fun nextFolder(html: String, baseUrl: String): String? {
+        if (!html.contains(FOLDERS)) return null
+        val folders = Jsoup.parseBodyFragment(slice(html, FOLDERS, "class=\"b-content__inline_items"), baseUrl)
+        return folders.selectFirst("$FOLDER:has(.active) + $FOLDER a")?.absUrl("href")
     }
 
     fun continueWatching(html: String, baseUrl: String, limit: Int = CONTINUE_LIMIT): Page {
@@ -163,4 +169,6 @@ object RezkaParser {
     }
 
     const val CONTINUE_LIMIT = 60
+    private const val FOLDERS = "<div class=\"b-favorites_content__cats_list "
+    private const val FOLDER = ".b-favorites_content__cats_list_item"
 }

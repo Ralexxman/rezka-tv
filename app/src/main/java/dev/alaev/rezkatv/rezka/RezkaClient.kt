@@ -39,9 +39,10 @@ class RezkaClient private constructor(context: Context, val baseUrl: String) {
 
     fun page(url: String): Page {
         val html = fetch(url)
-        val page = timed("parse ${path(url)}") {
+        val parsed = timed("parse ${path(url)}") {
             if (url.contains("/continue/")) RezkaParser.continueWatching(html, url) else RezkaParser.cards(html, url)
         }
+        val page = parsed.nextUrl?.takeIf { parsed.cards.isEmpty() }?.let { page(it) } ?: parsed
         pages.put(url, PageCache.Entry(page, System.currentTimeMillis()))
         disk.putPage(url, page)
         return page
