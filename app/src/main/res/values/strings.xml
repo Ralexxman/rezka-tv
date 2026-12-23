@@ -12,6 +12,7 @@
 
     <string name="nav_search">Поиск</string>
     <string name="nav_home">Главная</string>
+    <string name="nav_new_year">Новый год</string>
     <string name="nav_series">Сериалы</string>
     <string name="nav_films">Фильмы</string>
     <string name="nav_cartoons">Мультфильмы</string>
@@ -104,6 +105,8 @@
     <string name="pref_interface">Интерфейс</string>
     <string name="pref_lite">Облегчённый режим</string>
     <string name="pref_lite_summary">Без большой обложки и с меньшим числом рядов</string>
+    <string name="pref_new_year">Новогодний режим</string>
+    <string name="pref_new_year_summary">Новогодние фильмы в меню</string>
     <string name="pref_site">Сайт</string>
     <string name="pref_mirror">Зеркало</string>
     <string name="pref_login">Войти</string>

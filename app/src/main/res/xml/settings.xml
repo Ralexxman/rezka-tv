@@ -42,6 +42,12 @@
             app:key="lite_mode"
             app:summary="@string/pref_lite_summary"
             app:title="@string/pref_lite" />
+
+        <SwitchPreference
+            app:defaultValue="false"
+            app:key="new_year"
+            app:summary="@string/pref_new_year_summary"
+            app:title="@string/pref_new_year" />
     </PreferenceCategory>
 
     <PreferenceCategory app:title="@string/pref_site">
