@@ -4,6 +4,10 @@ import dev.alaev.rezkatv.rezka.Tile
 
 object SeekMath {
 
+    private const val FREEZE_MS = 500L
+
+    fun movingFrom(positionMs: Long, frameMs: Long): Long? = frameMs.takeIf { it - positionMs > FREEZE_MS }
+
     fun positions(durationMs: Long, stepMs: Long): LongArray {
         if (durationMs <= 0 || stepMs <= 0) return LongArray(0)
         val count = ((durationMs - 1) / stepMs + 1).toInt()
