@@ -100,6 +100,12 @@ class RezkaClient private constructor(context: Context, val baseUrl: String) {
     fun livePost(channelId: String, params: List<Pair<String, String>>): String =
         post(resolve("/live/"), form(params), resolve("/live/$channelId/"))
 
+    fun liveChatTicket(channelId: String, event: String, csrf: String): String {
+        val headers = mapOf("Content-Type" to "application/json", "X-CSRF-Token" to csrf)
+        val body = JSONObject().put("event", event).toString()
+        return request(resolve("/ajax/live-chat/ticket/"), body, resolve("/live/$channelId/"), headers)
+    }
+
     fun saveProgress(d: Details, translatorId: String, episode: Episode?, positionMs: Long, durationMs: Long) {
         val body = Progress.saveForm(d.id, translatorId, episode?.season ?: 0, episode?.episode ?: 0, positionMs, durationMs)
         post(ajax("send_save"), body, d.url)
@@ -156,14 +162,19 @@ class RezkaClient private constructor(context: Context, val baseUrl: String) {
 
     private fun post(url: String, body: String, referer: String) = request(url, body, referer)
 
-    private fun request(url: String, body: String?, referer: String?): String = timed("net ${path(url)}") {
-        val html = requestOnce(url, body, referer)
+    private fun request(
+        url: String,
+        body: String?,
+        referer: String?,
+        headers: Map<String, String> = emptyMap(),
+    ): String = timed("net ${path(url)}") {
+        val html = requestOnce(url, body, referer, headers)
         val challenge = if (isSiteUrl(url)) Anubis.challenge(html) else null
         if (challenge == null) {
             html
         } else {
             passAnubis(challenge, url)
-            requestOnce(url, body, referer)
+            requestOnce(url, body, referer, headers)
         }
     }
 
@@ -193,7 +204,7 @@ class RezkaClient private constructor(context: Context, val baseUrl: String) {
         }
     }
 
-    private fun requestOnce(url: String, body: String?, referer: String?): String {
+    private fun requestOnce(url: String, body: String?, referer: String?, headers: Map<String, String>): String {
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = TIMEOUT_MS
         conn.readTimeout = TIMEOUT_MS
@@ -206,6 +217,7 @@ class RezkaClient private constructor(context: Context, val baseUrl: String) {
             conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
             conn.setRequestProperty("Origin", baseUrl.trimEnd('/'))
             referer?.let { conn.setRequestProperty("Referer", it) }
+            headers.forEach(conn::setRequestProperty)
             conn.outputStream.use { it.write(body.toByteArray()) }
         }
         return try {
