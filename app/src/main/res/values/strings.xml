@@ -51,6 +51,7 @@
     <string name="live_retry">Повторить</string>
     <string name="live_now">Сейчас: %1$s</string>
     <string name="live_next">Далее: %1$s</string>
+    <string name="live_unavailable">Запись недоступна</string>
 
     <string name="mark_watched">Отметить просмотренным</string>
     <string name="unmark_watched">Снять отметку «Просмотрено»</string>
