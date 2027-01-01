@@ -275,4 +275,23 @@ class RezkaParserTest {
         val channels = RezkaParser.liveChannels(html)
         assertThat("пустой список каналов прямого эфира", channels, empty())
     }
+
+    @Test
+    fun parsesThreeProgramKindsFromLiveChannel() {
+        val programs = RezkaParser.liveSchedule(fixture("live_channel.html"))
+        val picked = listOf(programs[0], programs[3], programs[5])
+        val expected = listOf(
+            LiveProgram("435474", "Зима в Простоквашино (1984)", 1798710453092L, 1798711397692L),
+            LiveProgram("439882", "Один дома 2: Затерянный в Нью-Йорке (1992)", 1798813698340L, 1798820899764L),
+            LiveProgram("439884", "Четыре Рождества (2008)", 1798826798784L, 1798832111157L),
+        )
+        assertThat("разбор прошедших, текущего и будущих показов расписания", picked, equalTo(expected))
+    }
+
+    @Test
+    fun returnsEmptyScheduleWhenGuideHasNoPrograms() {
+        val html = fixture("live_channel.html").substringBefore("b-live__program")
+        val programs = RezkaParser.liveSchedule(html)
+        assertThat("пустое расписание без кнопок программ", programs, empty())
+    }
 }

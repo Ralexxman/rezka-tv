@@ -114,6 +114,17 @@ object RezkaParser {
                 LiveChannel(id, name, state, title, item.attr("data-live-next-title").trim())
             }
 
+    fun liveSchedule(html: String): List<LiveProgram> =
+        Jsoup.parseBodyFragment(slice(html, "<div class=\"b-live__guide_list", "</aside>"))
+            .select("button.b-live__program").mapNotNull { item ->
+                val id = item.attr("data-live-program-id").trim().ifEmpty { return@mapNotNull null }
+                val startMs = item.attr("data-start-ms").toLongOrNull() ?: return@mapNotNull null
+                val endMs = item.attr("data-end-ms").toLongOrNull() ?: return@mapNotNull null
+                val title = item.selectFirst(".b-live__program_title")?.text()?.trim().orEmpty()
+                if (title.isEmpty() || endMs <= startMs) return@mapNotNull null
+                LiveProgram(id, title, startMs, endMs)
+            }
+
     private fun Element.liveText(attr: String, css: String) =
         attr(attr).ifBlank { selectFirst(css)?.text().orEmpty() }.trim()
 
