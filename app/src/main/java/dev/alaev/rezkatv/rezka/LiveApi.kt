@@ -2,7 +2,7 @@ package dev.alaev.rezkatv.rezka
 
 import org.json.JSONObject
 
-class LiveApi(private val client: RezkaClient, private val channelId: String) {
+class LiveApi(private val client: RezkaClient, private val channelId: String, private val mode: LiveMode) {
 
     fun open(): LiveBroadcast {
         val page = client.livePage(channelId)
@@ -22,7 +22,7 @@ class LiveApi(private val client: RezkaClient, private val channelId: String) {
     }
 
     private fun start(csrf: String): LiveSession = try {
-        LiveSessionParser.session(send("play_create", csrf, "mode" to "live"))
+        LiveSessionParser.session(send("play_create", csrf, "mode" to mode.id))
     } catch (e: HttpStatusException) {
         throw LiveSessionParser.refusal(e)
     }

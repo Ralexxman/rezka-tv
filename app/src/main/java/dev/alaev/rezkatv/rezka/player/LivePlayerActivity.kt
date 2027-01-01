@@ -11,6 +11,7 @@ import dev.alaev.rezkatv.R
 import dev.alaev.rezkatv.rezka.LiveApi
 import dev.alaev.rezkatv.rezka.LiveChannel
 import dev.alaev.rezkatv.rezka.LiveFeed
+import dev.alaev.rezkatv.rezka.LiveMode
 import dev.alaev.rezkatv.rezka.LiveRefusedException
 import dev.alaev.rezkatv.rezka.RezkaClient
 import dev.alaev.rezkatv.rezka.Settings
@@ -24,16 +25,16 @@ import java.io.IOException
 class LivePlayerActivity : Activity() {
 
     private val scope = MainScope()
-    private lateinit var api: LiveApi
     private lateinit var overlay: LiveOverlay
     private var playback: LivePlayback? = null
     private var feed: LiveFeed? = null
     private var job: Job? = null
+    private var replayAtMs: Long? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(PlayerTheme.of(Settings(this).newYear))
         super.onCreate(savedInstanceState)
-        api = LiveApi(RezkaClient.get(this), requireNotNull(intent.getStringExtra(EXTRA_CHANNEL_ID)))
+        if (intent.hasExtra(EXTRA_REPLAY_AT)) replayAtMs = intent.getLongExtra(EXTRA_REPLAY_AT, 0L)
         overlay = LiveOverlay(this, intent.getStringExtra(EXTRA_CHANNEL_NAME).orEmpty())
     }
 
@@ -55,15 +56,18 @@ class LivePlayerActivity : Activity() {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val ours = event.action == KeyEvent.ACTION_DOWN && LiveKeys.handles(event.keyCode)
         if (!ours) return super.dispatchKeyEvent(event)
-        if (event.repeatCount == 0) onControlKey(event.keyCode)
+        if (event.repeatCount == 0 || LiveKeys.repeats(event.keyCode)) onControlKey(event)
         return true
     }
 
-    private fun onControlKey(keyCode: Int) {
-        when (LiveKeys.command(keyCode, overlay.isFailed, playback?.isPlaying)) {
+    private fun onControlKey(event: KeyEvent) {
+        val stepMs = SEEK_STEP_MS * (1 + SeekMath.extraSteps(event.repeatCount))
+        when (LiveKeys.command(event.keyCode, overlay.isFailed, playback?.isPlaying, replayAtMs != null)) {
             LiveKeys.Command.RETRY -> start()
             LiveKeys.Command.PAUSE -> playback?.pause()
-            LiveKeys.Command.RESUME_LIVE -> playback?.resume()
+            LiveKeys.Command.RESUME -> playback?.resume()
+            LiveKeys.Command.SEEK_BACK -> playback?.seekBy(-stepMs)
+            LiveKeys.Command.SEEK_FORWARD -> playback?.seekBy(stepMs)
             LiveKeys.Command.SHOW_CONTROLS -> overlay.showControls(paused = playback?.isPlaying == false)
             LiveKeys.Command.NONE -> Unit
         }
@@ -72,12 +76,15 @@ class LivePlayerActivity : Activity() {
     private fun start() {
         release()
         overlay.showLoading()
+        val mode = if (replayAtMs == null) LiveMode.LIVE else LiveMode.DVR
+        val api = LiveApi(RezkaClient.get(this), requireNotNull(intent.getStringExtra(EXTRA_CHANNEL_ID)), mode)
         val opened = LiveFeed(api).also { feed = it }
         job = scope.launch {
             try {
                 opened.open()
-                playback = LivePlayback(findViewById(R.id.live_video), opened, overlay, scope)
-                launch { overlay.followTitle(opened.programs, opened::reloadPrograms) }
+                val started = LivePlayback(findViewById(R.id.live_video), opened, overlay, scope, replayAtMs)
+                playback = started
+                launch { overlay.follow(opened.programs, started::timeMs, opened::reloadPrograms) }
                 opened.keepAlive()
             } catch (e: IOException) {
                 Log.w(TAG, "live start failed", e)
@@ -88,6 +95,7 @@ class LivePlayerActivity : Activity() {
 
     private fun release() {
         job?.cancel()
+        if (replayAtMs != null) replayAtMs = playback?.timeMs ?: replayAtMs
         playback?.release()
         playback = null
         feed?.close()
@@ -101,9 +109,14 @@ class LivePlayerActivity : Activity() {
         private const val TAG = "RezkaTv"
         private const val EXTRA_CHANNEL_ID = "channel_id"
         private const val EXTRA_CHANNEL_NAME = "channel_name"
+        private const val EXTRA_REPLAY_AT = "replay_at"
+        private const val SEEK_STEP_MS = 10_000L
 
-        fun intent(context: Context, channel: LiveChannel): Intent = Intent(context, LivePlayerActivity::class.java)
-            .putExtra(EXTRA_CHANNEL_ID, channel.id)
-            .putExtra(EXTRA_CHANNEL_NAME, channel.name)
+        fun intent(context: Context, channel: LiveChannel, replayAtMs: Long?): Intent {
+            val intent = Intent(context, LivePlayerActivity::class.java)
+                .putExtra(EXTRA_CHANNEL_ID, channel.id)
+                .putExtra(EXTRA_CHANNEL_NAME, channel.name)
+            return if (replayAtMs == null) intent else intent.putExtra(EXTRA_REPLAY_AT, replayAtMs)
+        }
     }
 }

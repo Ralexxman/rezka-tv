@@ -32,7 +32,8 @@ fun Activity.playFromCard(card: Card) =
     startActivities(arrayOf(detailsIntent(card), PlayerActivity.intent(this, card.url, card.title, card.poster)))
 
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-fun Activity.openLive(channel: LiveChannel) = startActivity(LivePlayerActivity.intent(this, channel))
+fun Activity.openLive(channel: LiveChannel, replayAtMs: Long?) =
+    startActivity(LivePlayerActivity.intent(this, channel, replayAtMs))
 
 fun Activity.playOnSite(url: String) = startActivity(RezkaActivity.playerIntent(this, url))
 

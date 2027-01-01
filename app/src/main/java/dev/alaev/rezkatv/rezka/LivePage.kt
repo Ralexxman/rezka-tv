@@ -28,7 +28,7 @@ class LivePage(
         scope,
         { id -> loader.quietly { client.liveSchedule(id) } },
         ::onScheduleLoaded,
-        { activity.openLive(channels[selected]) },
+        { replayAtMs -> activity.openLive(channels[selected], replayAtMs) },
     )
 
     private var loadJob: Job? = null
