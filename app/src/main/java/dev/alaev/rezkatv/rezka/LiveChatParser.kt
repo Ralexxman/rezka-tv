@@ -27,6 +27,12 @@ object LiveChatParser {
         throw IOException("chat: unreadable event", e)
     }
 
+    fun events(text: String): List<JSONObject> {
+        val event = message(text)
+        val nested = event.optJSONArray("events") ?: return listOf(event)
+        return (0 until nested.length()).mapNotNull(nested::optJSONObject)
+    }
+
     fun needsPolicy(failure: HttpStatusException): Boolean =
         failure.status == UNAVAILABLE && failure.body.contains("POLICY_UNAVAILABLE")
 

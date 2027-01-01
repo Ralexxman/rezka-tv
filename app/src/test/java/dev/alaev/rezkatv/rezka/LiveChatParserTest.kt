@@ -41,6 +41,14 @@ class LiveChatParserTest {
     }
 
     @Test
+    fun unpacksBatchOfEvents() {
+        val events = LiveChatParser.events("""{"type":"batch","events":[{"type":"renew"},{"type":"state"}]}""")
+        val expected = listOf("renew", "state")
+        val types = events.map { it.getString("type") }
+        assertThat("пачка разобрана по событиям", types, equalTo(expected))
+    }
+
+    @Test
     fun asksForPolicyWhenSiteRequiresIt() {
         val failure = HttpStatusException(503, "ticket/", """{"error":"POLICY_UNAVAILABLE"}""")
         val needed = LiveChatParser.needsPolicy(failure)
