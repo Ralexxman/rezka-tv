@@ -6,13 +6,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.KeyEvent
-import androidx.media3.common.MediaItem
-import androidx.media3.common.MimeTypes
-import androidx.media3.common.PlaybackException
-import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.PlayerView
 import dev.alaev.rezkatv.R
 import dev.alaev.rezkatv.rezka.LiveApi
 import dev.alaev.rezkatv.rezka.LiveChannel
@@ -23,7 +17,6 @@ import dev.alaev.rezkatv.rezka.Settings
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.IOException
 
@@ -33,32 +26,9 @@ class LivePlayerActivity : Activity() {
     private val scope = MainScope()
     private lateinit var api: LiveApi
     private lateinit var overlay: LiveOverlay
-    private var player: ExoPlayer? = null
+    private var playback: LivePlayback? = null
     private var feed: LiveFeed? = null
     private var job: Job? = null
-    private var recovery: Job? = null
-
-    private val listener = object : Player.Listener {
-        override fun onRenderedFirstFrame() {
-            overlay.showVideo()
-            overlay.showControls(paused = false)
-        }
-
-        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = overlay.showControls(!playWhenReady)
-
-        override fun onPlayerError(error: PlaybackException) {
-            if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
-                player?.seekToDefaultPosition()
-                player?.prepare()
-            } else if (error.errorCode in NETWORK_ERRORS) {
-                Log.w(TAG, "live playback interrupted", error)
-                recover()
-            } else {
-                Log.w(TAG, "live playback failed", error)
-                overlay.showError(getString(R.string.player_error))
-            }
-        }
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(PlayerTheme.of(Settings(this).newYear))
@@ -90,18 +60,11 @@ class LivePlayerActivity : Activity() {
     }
 
     private fun onControlKey(keyCode: Int) {
-        when (LiveKeys.command(keyCode, overlay.isFailed, player?.playWhenReady)) {
+        when (LiveKeys.command(keyCode, overlay.isFailed, playback?.isPlaying)) {
             LiveKeys.Command.RETRY -> start()
-
-            LiveKeys.Command.PAUSE -> player?.pause()
-
-            LiveKeys.Command.RESUME_LIVE -> {
-                player?.seekToDefaultPosition()
-                player?.play()
-            }
-
-            LiveKeys.Command.SHOW_CONTROLS -> overlay.showControls(paused = player?.playWhenReady == false)
-
+            LiveKeys.Command.PAUSE -> playback?.pause()
+            LiveKeys.Command.RESUME_LIVE -> playback?.resume()
+            LiveKeys.Command.SHOW_CONTROLS -> overlay.showControls(paused = playback?.isPlaying == false)
             LiveKeys.Command.NONE -> Unit
         }
     }
@@ -113,7 +76,7 @@ class LivePlayerActivity : Activity() {
         job = scope.launch {
             try {
                 opened.open()
-                play(opened)
+                playback = LivePlayback(findViewById(R.id.live_video), opened, overlay, scope)
                 launch { overlay.followTitle(opened.programs, opened::reloadPrograms) }
                 opened.keepAlive()
             } catch (e: IOException) {
@@ -123,34 +86,10 @@ class LivePlayerActivity : Activity() {
         }
     }
 
-    private fun recover() {
-        overlay.showLoading()
-        recovery?.cancel()
-        recovery = scope.launch {
-            delay(RECOVERY_DELAY_MS)
-            feed?.renew()
-            player?.seekToDefaultPosition()
-            player?.prepare()
-        }
-    }
-
-    private fun play(opened: LiveFeed) {
-        val item = MediaItem.Builder().setUri(opened.url).setMimeType(MimeTypes.APPLICATION_M3U8).build()
-        player = LiveExoPlayer.create(this, opened::sign).also {
-            findViewById<PlayerView>(R.id.live_video).player = it
-            it.addListener(listener)
-            it.setMediaItem(item)
-            it.prepare()
-            it.play()
-        }
-    }
-
     private fun release() {
         job?.cancel()
-        recovery?.cancel()
-        findViewById<PlayerView>(R.id.live_video).player = null
-        player?.release()
-        player = null
+        playback?.release()
+        playback = null
         feed?.close()
         feed = null
     }
@@ -160,8 +99,6 @@ class LivePlayerActivity : Activity() {
 
     companion object {
         private const val TAG = "RezkaTv"
-        private const val RECOVERY_DELAY_MS = 5_000L
-        private val NETWORK_ERRORS = 2_000..2_999
         private const val EXTRA_CHANNEL_ID = "channel_id"
         private const val EXTRA_CHANNEL_NAME = "channel_name"
 

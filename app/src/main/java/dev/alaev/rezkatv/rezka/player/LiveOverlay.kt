@@ -21,6 +21,8 @@ class LiveOverlay(activity: Activity, channel: String) {
     private val state: TextView = activity.findViewById(R.id.live_state)
     private val hide = Runnable { controls.animate().alpha(0f) }
 
+    val isLoading get() = loading.visibility == View.VISIBLE
+
     val isFailed get() = error.visibility == View.VISIBLE
 
     init {
