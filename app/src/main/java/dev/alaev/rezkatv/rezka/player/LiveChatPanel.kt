@@ -20,7 +20,9 @@ import kotlinx.coroutines.launch
 
 class LiveChatPanel(activity: Activity, private val settings: Settings) {
 
-    private val strip: TextView = activity.findViewById(R.id.live_chat)
+    private val strip: View = activity.findViewById(R.id.live_chat)
+    private val pin: TextView = activity.findViewById(R.id.live_chat_pin)
+    private val messages: TextView = activity.findViewById(R.id.live_chat_messages)
     private val isOn = MutableStateFlow(settings.liveChat)
 
     init {
@@ -33,20 +35,26 @@ class LiveChatPanel(activity: Activity, private val settings: Settings) {
 
     private suspend fun show(positionMs: () -> Long?, chat: ((ChatLog) -> Unit) -> LiveChat) = coroutineScope {
         var log = ChatLog()
-        strip.text = ""
+        messages.text = ""
         strip.visibility = View.VISIBLE
         try {
             launch { chat { log = it }.run() }
             var shown = emptyList<ChatMessage>()
             while (true) {
                 val next = positionMs()?.let(log::visible).orEmpty()
-                if (next != shown) strip.text = styled(next)
+                if (next != shown) messages.text = styled(next)
                 shown = next
+                showPin(log.pin)
                 delay(TICK_MS)
             }
         } finally {
             strip.visibility = View.GONE
         }
+    }
+
+    private fun showPin(text: String) {
+        if (!pin.text.contentEquals(text)) pin.text = text
+        pin.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
     }
 
     private fun toggle() {

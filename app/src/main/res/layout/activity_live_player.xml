@@ -10,18 +10,37 @@
         android:keepScreenOn="true"
         app:use_controller="false" />
 
-    <TextView
+    <LinearLayout
         android:id="@+id/live_chat"
         android:layout_width="320dp"
         android:layout_height="match_parent"
         android:layout_gravity="end"
         android:background="#99000000"
-        android:gravity="bottom"
-        android:lineSpacingMultiplier="1.15"
+        android:orientation="vertical"
         android:padding="16dp"
-        android:textColor="@color/text"
-        android:textSize="16sp"
-        android:visibility="gone" />
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/live_chat_pin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:ellipsize="end"
+            android:maxLines="6"
+            android:textColor="?android:attr/colorAccent"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/live_chat_messages"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="bottom"
+            android:lineSpacingMultiplier="1.15"
+            android:textColor="@color/text"
+            android:textSize="16sp" />
+    </LinearLayout>
 
     <FrameLayout
         android:id="@+id/live_controls"
