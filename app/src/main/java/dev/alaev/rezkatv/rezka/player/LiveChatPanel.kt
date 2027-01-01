@@ -45,6 +45,7 @@ class LiveChatPanel(activity: Activity, private val settings: Settings) {
                 if (next != shown) messages.text = styled(next)
                 shown = next
                 showPin(log.pin)
+                messages.bringPointIntoView(messages.length())
                 delay(TICK_MS)
             }
         } finally {
