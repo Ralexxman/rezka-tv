@@ -17,6 +17,7 @@ import dev.alaev.rezkatv.R
 import dev.alaev.rezkatv.rezka.LiveApi
 import dev.alaev.rezkatv.rezka.LiveBroadcast
 import dev.alaev.rezkatv.rezka.LiveChannel
+import dev.alaev.rezkatv.rezka.LiveRefusedException
 import dev.alaev.rezkatv.rezka.RezkaClient
 import dev.alaev.rezkatv.rezka.Settings
 import kotlinx.coroutines.CoroutineScope
@@ -114,7 +115,7 @@ class LivePlayerActivity : Activity() {
                 overlay.followTitle(opened.programs)
             } catch (e: IOException) {
                 Log.w(TAG, "live start failed", e)
-                overlay.showError(getString(R.string.player_error))
+                overlay.showError(errorText(e))
             }
         }
     }
@@ -149,6 +150,9 @@ class LivePlayerActivity : Activity() {
             }
         }
     }
+
+    private fun errorText(e: IOException): String =
+        if (e is LiveRefusedException) getString(R.string.live_refused, e.message) else getString(R.string.player_error)
 
     companion object {
         private const val TAG = "RezkaTv"

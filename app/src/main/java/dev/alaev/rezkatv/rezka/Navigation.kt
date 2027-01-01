@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import dev.alaev.rezkatv.RezkaActivity
 import dev.alaev.rezkatv.rezka.login.LoginActivity
+import dev.alaev.rezkatv.rezka.player.LivePlayerActivity
 import dev.alaev.rezkatv.rezka.player.PlayerActivity
 
 const val EXTRA_URL = "url"
@@ -29,6 +30,9 @@ fun Activity.openSearch(query: String? = null) =
 
 fun Activity.playFromCard(card: Card) =
     startActivities(arrayOf(detailsIntent(card), PlayerActivity.intent(this, card.url, card.title, card.poster)))
+
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+fun Activity.openLive(channel: LiveChannel) = startActivity(LivePlayerActivity.intent(this, channel))
 
 fun Activity.playOnSite(url: String) = startActivity(RezkaActivity.playerIntent(this, url))
 

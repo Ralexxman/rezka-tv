@@ -21,15 +21,16 @@ class LivePage(
     private val status: TextView = activity.findViewById(R.id.live_status)
     private val retry: TextView = activity.findViewById(R.id.live_retry)
 
+    private var channels: List<LiveChannel> = emptyList()
+    private var selected = 0
     private val schedule = LiveSchedulePanel(
         activity.findViewById(R.id.live_schedule),
         scope,
         { id -> loader.quietly { client.liveSchedule(id) } },
         ::onScheduleLoaded,
+        { activity.openLive(channels[selected]) },
     )
 
-    private var channels: List<LiveChannel> = emptyList()
-    private var selected = 0
     private var loadJob: Job? = null
     private var selectJob: Job? = null
     private var focusOnLoad = false

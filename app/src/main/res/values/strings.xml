@@ -51,6 +51,7 @@
     <string name="live_retry">Повторить</string>
     <string name="live_schedule_empty">Расписание пока недоступно</string>
     <string name="live_paused">Пауза</string>
+    <string name="live_refused">%1$s\nOK — повторить, Назад — выйти</string>
     <string name="live_unavailable">Запись недоступна</string>
 
     <string name="mark_watched">Отметить просмотренным</string>

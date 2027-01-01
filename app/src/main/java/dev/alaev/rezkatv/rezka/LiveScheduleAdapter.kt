@@ -9,7 +9,8 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import dev.alaev.rezkatv.R
 
-class LiveScheduleAdapter : RecyclerView.Adapter<LiveScheduleAdapter.Holder>() {
+class LiveScheduleAdapter(private val onClick: (LiveProgram) -> Unit) :
+    RecyclerView.Adapter<LiveScheduleAdapter.Holder>() {
 
     private var items: List<LiveProgram> = emptyList()
     private var nowMs = 0L
@@ -35,7 +36,9 @@ class LiveScheduleAdapter : RecyclerView.Adapter<LiveScheduleAdapter.Holder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
         val view = LayoutInflater.from(parent.context).inflate(R.layout.item_live_program, parent, false)
-        return Holder(view)
+        val holder = Holder(view)
+        view.setOnClickListener { items.getOrNull(holder.bindingAdapterPosition)?.let(onClick) }
+        return holder
     }
 
     override fun onBindViewHolder(holder: Holder, position: Int) {

@@ -17,4 +17,10 @@ object LiveSessionParser {
     } catch (e: JSONException) {
         throw IOException("live: unreadable session answer", e)
     }
+
+    fun refusal(failure: HttpStatusException): IOException = try {
+        LiveRefusedException(JSONObject(failure.body).getString("message"))
+    } catch (_: JSONException) {
+        failure
+    }
 }
