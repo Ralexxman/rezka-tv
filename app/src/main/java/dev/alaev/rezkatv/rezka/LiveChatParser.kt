@@ -33,8 +33,15 @@ object LiveChatParser {
         return (0 until nested.length()).mapNotNull(nested::optJSONObject)
     }
 
+    fun closing(code: Int, reason: String): String? = if (code != POLICY_CLOSE || reason.isEmpty()) {
+        null
+    } else {
+        JSONObject().put("type", "close").put("code", reason).toString()
+    }
+
     fun needsPolicy(failure: HttpStatusException): Boolean =
         failure.status == UNAVAILABLE && failure.body.contains("POLICY_UNAVAILABLE")
 
+    private const val POLICY_CLOSE = 4003
     private const val UNAVAILABLE = 503
 }

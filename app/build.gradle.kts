@@ -103,6 +103,7 @@ dependencies {
     implementation("com.github.bumptech.glide:glide:4.16.0")
     implementation("org.jsoup:jsoup:1.23.2")
     implementation("com.google.zxing:core:3.5.4")
+    implementation("org.java-websocket:Java-WebSocket:1.6.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     detektPlugins("dev.detekt:detekt-rules-ktlint-wrapper:2.0.0-alpha.6")
     testImplementation(platform("org.junit:junit-bom:6.1.3"))

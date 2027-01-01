@@ -2,6 +2,8 @@ package dev.alaev.rezkatv.rezka
 
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.equalTo
+import org.hamcrest.Matchers.nullValue
+import org.json.JSONObject
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import java.io.IOException
@@ -54,5 +56,19 @@ class LiveChatParserTest {
         val needed = LiveChatParser.needsPolicy(failure)
         val expected = true
         assertThat("сайт просит сначала правила чата", needed, equalTo(expected))
+    }
+
+    @Test
+    fun turnsRefusalIntoCloseEvent() {
+        val event = JSONObject(requireNotNull(LiveChatParser.closing(4003, "BANNED")))
+        val expected = "BANNED"
+        val code = event.getString("code")
+        assertThat("причина отказа дошла до чата", code, equalTo(expected))
+    }
+
+    @Test
+    fun treatsOrdinaryCloseAsBrokenConnection() {
+        val event = LiveChatParser.closing(1006, "lost")
+        assertThat("обычный обрыв не завершает чат", event, nullValue())
     }
 }
