@@ -35,7 +35,7 @@ class LivePlayerActivity : Activity() {
         setTheme(PlayerTheme.of(Settings(this).newYear))
         super.onCreate(savedInstanceState)
         if (intent.hasExtra(EXTRA_REPLAY_AT)) replayAtMs = intent.getLongExtra(EXTRA_REPLAY_AT, 0L)
-        overlay = LiveOverlay(this, intent.getStringExtra(EXTRA_CHANNEL_NAME).orEmpty())
+        overlay = LiveOverlay(this, intent.getStringExtra(EXTRA_CHANNEL_NAME).orEmpty(), ::switchMode)
     }
 
     override fun onStart() {
@@ -55,26 +55,47 @@ class LivePlayerActivity : Activity() {
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val ours = event.action == KeyEvent.ACTION_DOWN && LiveKeys.handles(event.keyCode)
-        if (!ours) return super.dispatchKeyEvent(event)
+        val pressesAction = overlay.isActionFocused && LiveKeys.confirms(event.keyCode)
+        if (!ours || pressesAction) return super.dispatchKeyEvent(event)
         if (event.repeatCount == 0 || LiveKeys.repeats(event.keyCode)) onControlKey(event)
         return true
     }
 
     private fun onControlKey(event: KeyEvent) {
         val stepMs = SEEK_STEP_MS * (1 + SeekMath.extraSteps(event.repeatCount))
+        if (event.keyCode == KeyEvent.KEYCODE_DPAD_UP) overlay.leaveAction()
         when (LiveKeys.command(event.keyCode, overlay.isFailed, playback?.isPlaying, replayAtMs != null)) {
             LiveKeys.Command.RETRY -> start()
+
             LiveKeys.Command.PAUSE -> playback?.pause()
+
             LiveKeys.Command.RESUME -> playback?.resume()
+
             LiveKeys.Command.SEEK_BACK -> playback?.seekBy(-stepMs)
+
             LiveKeys.Command.SEEK_FORWARD -> playback?.seekBy(stepMs)
+
+            LiveKeys.Command.FOCUS_ACTION -> {
+                overlay.showControls(paused = playback?.isPlaying == false)
+                overlay.focusAction()
+            }
+
             LiveKeys.Command.SHOW_CONTROLS -> overlay.showControls(paused = playback?.isPlaying == false)
+
             LiveKeys.Command.NONE -> Unit
         }
     }
 
+    private fun switchMode() {
+        val next = if (replayAtMs == null) overlay.program?.startMs ?: return else null
+        release()
+        replayAtMs = next
+        start()
+    }
+
     private fun start() {
         release()
+        overlay.showMode(replay = replayAtMs != null)
         overlay.showLoading()
         val mode = if (replayAtMs == null) LiveMode.LIVE else LiveMode.DVR
         val api = LiveApi(RezkaClient.get(this), requireNotNull(intent.getStringExtra(EXTRA_CHANNEL_ID)), mode)

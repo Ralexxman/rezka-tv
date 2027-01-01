@@ -1,14 +1,16 @@
 package dev.alaev.rezkatv.rezka.player
 
 import android.app.Activity
+import android.text.format.DateUtils
 import android.view.View
+import android.widget.ProgressBar
 import android.widget.TextView
 import dev.alaev.rezkatv.R
 import dev.alaev.rezkatv.rezka.LiveProgram
 import dev.alaev.rezkatv.rezka.LiveSchedule
 import kotlinx.coroutines.delay
 
-class LiveOverlay(activity: Activity, channel: String) {
+class LiveOverlay(private val activity: Activity, channel: String, onAction: () -> Unit) {
 
     init {
         activity.setContentView(R.layout.activity_live_player)
@@ -19,18 +21,40 @@ class LiveOverlay(activity: Activity, channel: String) {
     private val error: TextView = activity.findViewById(R.id.error)
     private val title: TextView = activity.findViewById(R.id.live_title)
     private val state: TextView = activity.findViewById(R.id.live_state)
-    private val hide = Runnable { controls.animate().alpha(0f) }
+    private val progress: ProgressBar = activity.findViewById(R.id.live_progress)
+    private val action: TextView = activity.findViewById(R.id.live_action)
+    private val hide = Runnable {
+        leaveAction()
+        controls.animate().alpha(0f)
+    }
+    private var programs: List<LiveProgram> = emptyList()
+    private var timeMs = 0L
+    private var isReplay = false
+    private var isPaused = false
 
     val isLoading get() = loading.visibility == View.VISIBLE
 
     val isFailed get() = error.visibility == View.VISIBLE
 
+    val isActionFocused get() = action.isFocused
+
+    val program get() = programs.getOrNull(LiveSchedule.currentIndex(programs, timeMs))
+
     init {
         activity.findViewById<TextView>(R.id.live_channel).text = channel
         activity.findViewById<TextView>(R.id.loading_title).text = channel
+        action.setOnClickListener { onAction() }
+    }
+
+    fun showMode(replay: Boolean) {
+        isReplay = replay
+        val icon = if (replay) R.drawable.ic_live else R.drawable.ic_skip_prev
+        action.setText(if (replay) R.string.live_go_live else R.string.live_from_start)
+        action.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0)
     }
 
     fun showLoading() {
+        leaveAction()
         error.visibility = View.GONE
         loading.visibility = View.VISIBLE
     }
@@ -40,27 +64,58 @@ class LiveOverlay(activity: Activity, channel: String) {
     }
 
     fun showError(text: String) {
+        leaveAction()
         loading.visibility = View.GONE
         error.text = text
         error.visibility = View.VISIBLE
     }
 
     suspend fun follow(known: List<LiveProgram>, clock: () -> Long, reload: suspend () -> List<LiveProgram>) {
-        var programs = known
+        programs = known
         while (true) {
-            val now = clock()
-            title.text = programs.getOrNull(LiveSchedule.currentIndex(programs, now))?.title.orEmpty()
-            val isOver = LiveSchedule.nextRefreshAtMs(programs, now) == null
+            showTime(clock())
+            val isOver = LiveSchedule.nextRefreshAtMs(programs, timeMs) == null
             delay(if (isOver) RELOAD_DELAY_MS else TICK_MS)
             if (isOver) programs = reload()
         }
     }
 
+    fun showTime(now: Long) {
+        timeMs = now
+        val current = program
+        title.text = current?.title.orEmpty()
+        state.text = stateText(current)
+        progress.progress = current?.let { (LiveSchedule.progress(it, now) * progress.max).toInt() } ?: 0
+        action.visibility = if (isReplay || current != null) View.VISIBLE else View.GONE
+    }
+
     fun showControls(paused: Boolean) {
-        state.setText(if (paused) R.string.live_paused else R.string.nav_live)
+        isPaused = paused
+        showTime(timeMs)
         controls.removeCallbacks(hide)
         controls.animate().alpha(1f)
         if (!paused) controls.postDelayed(hide, HIDE_DELAY_MS)
+    }
+
+    fun focusAction() {
+        action.isFocusable = true
+        action.requestFocus()
+    }
+
+    fun leaveAction() {
+        action.isFocusable = false
+    }
+
+    private fun stateText(current: LiveProgram?): String {
+        val mode = if (isReplay) R.string.live_replay else R.string.nav_live
+        val label = activity.getString(if (isPaused) R.string.live_paused else mode)
+        if (!isReplay || current == null) return label
+        return activity.getString(
+            R.string.live_position,
+            label,
+            DateUtils.formatElapsedTime((timeMs - current.startMs) / DateUtils.SECOND_IN_MILLIS),
+            DateUtils.formatElapsedTime((current.endMs - current.startMs) / DateUtils.SECOND_IN_MILLIS),
+        )
     }
 
     private companion object {
