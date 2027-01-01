@@ -26,6 +26,7 @@ class LivePlayerActivity : Activity() {
 
     private val scope = MainScope()
     private lateinit var overlay: LiveOverlay
+    private lateinit var quality: LiveQualityMenu
     private var playback: LivePlayback? = null
     private var feed: LiveFeed? = null
     private var job: Job? = null
@@ -36,6 +37,7 @@ class LivePlayerActivity : Activity() {
         super.onCreate(savedInstanceState)
         if (intent.hasExtra(EXTRA_REPLAY_AT)) replayAtMs = intent.getLongExtra(EXTRA_REPLAY_AT, 0L)
         overlay = LiveOverlay(this, intent.getStringExtra(EXTRA_CHANNEL_NAME).orEmpty(), ::switchMode)
+        quality = LiveQualityMenu(this)
     }
 
     override fun onStart() {
@@ -55,15 +57,19 @@ class LivePlayerActivity : Activity() {
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val ours = event.action == KeyEvent.ACTION_DOWN && LiveKeys.handles(event.keyCode)
-        val pressesAction = overlay.isActionFocused && LiveKeys.confirms(event.keyCode)
-        if (!ours || pressesAction) return super.dispatchKeyEvent(event)
+        val usesButton = overlay.isButtonFocused && LiveKeys.worksOnButton(event.keyCode)
+        val choosing = quality.isShowing
+        if (ours && usesButton && !choosing) overlay.showControls(paused = playback?.isPlaying == false)
+        if (choosing || !ours || usesButton) {
+            return (choosing && quality.closes(event)) || super.dispatchKeyEvent(event)
+        }
         if (event.repeatCount == 0 || LiveKeys.repeats(event.keyCode)) onControlKey(event)
         return true
     }
 
     private fun onControlKey(event: KeyEvent) {
         val stepMs = SEEK_STEP_MS * (1 + SeekMath.extraSteps(event.repeatCount))
-        if (event.keyCode == KeyEvent.KEYCODE_DPAD_UP) overlay.leaveAction()
+        if (event.keyCode == KeyEvent.KEYCODE_DPAD_UP) overlay.leaveButtons()
         when (LiveKeys.command(event.keyCode, overlay.isFailed, playback?.isPlaying, replayAtMs != null)) {
             LiveKeys.Command.RETRY -> start()
 
@@ -77,7 +83,7 @@ class LivePlayerActivity : Activity() {
 
             LiveKeys.Command.FOCUS_ACTION -> {
                 overlay.showControls(paused = playback?.isPlaying == false)
-                overlay.focusAction()
+                overlay.focusButtons()
             }
 
             LiveKeys.Command.SHOW_CONTROLS -> overlay.showControls(paused = playback?.isPlaying == false)
@@ -105,6 +111,7 @@ class LivePlayerActivity : Activity() {
                 opened.open()
                 val started = LivePlayback(findViewById(R.id.live_video), opened, overlay, scope, replayAtMs)
                 playback = started
+                quality.attach(started.player)
                 launch { overlay.follow(opened.programs, started::timeMs, opened::reloadPrograms) }
                 opened.keepAlive()
             } catch (e: IOException) {

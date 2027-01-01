@@ -25,7 +25,7 @@ class LivePlayback(
     replayAtMs: Long?,
 ) : Player.Listener {
 
-    private val player = LiveExoPlayer.create(view.context, feed::sign)
+    val player = LiveExoPlayer.create(view.context, feed::sign)
     private val isReplay = replayAtMs != null
     private var targetMs = replayAtMs
     private var recovery: Job? = null

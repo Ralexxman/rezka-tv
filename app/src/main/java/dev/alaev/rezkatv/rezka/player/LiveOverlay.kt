@@ -23,8 +23,9 @@ class LiveOverlay(private val activity: Activity, channel: String, onAction: () 
     private val state: TextView = activity.findViewById(R.id.live_state)
     private val progress: ProgressBar = activity.findViewById(R.id.live_progress)
     private val action: TextView = activity.findViewById(R.id.live_action)
+    private val quality: View = activity.findViewById(R.id.live_quality)
     private val hide = Runnable {
-        leaveAction()
+        leaveButtons()
         controls.animate().alpha(0f)
     }
     private var programs: List<LiveProgram> = emptyList()
@@ -36,7 +37,7 @@ class LiveOverlay(private val activity: Activity, channel: String, onAction: () 
 
     val isFailed get() = error.visibility == View.VISIBLE
 
-    val isActionFocused get() = action.isFocused
+    val isButtonFocused get() = action.isFocused || quality.isFocused
 
     val program get() = programs.getOrNull(LiveSchedule.currentIndex(programs, timeMs))
 
@@ -54,7 +55,7 @@ class LiveOverlay(private val activity: Activity, channel: String, onAction: () 
     }
 
     fun showLoading() {
-        leaveAction()
+        leaveButtons()
         error.visibility = View.GONE
         loading.visibility = View.VISIBLE
     }
@@ -64,7 +65,7 @@ class LiveOverlay(private val activity: Activity, channel: String, onAction: () 
     }
 
     fun showError(text: String) {
-        leaveAction()
+        leaveButtons()
         loading.visibility = View.GONE
         error.text = text
         error.visibility = View.VISIBLE
@@ -97,13 +98,16 @@ class LiveOverlay(private val activity: Activity, channel: String, onAction: () 
         if (!paused) controls.postDelayed(hide, HIDE_DELAY_MS)
     }
 
-    fun focusAction() {
+    fun focusButtons() {
+        if (isButtonFocused) return
         action.isFocusable = true
-        action.requestFocus()
+        quality.isFocusable = true
+        if (!action.requestFocus()) quality.requestFocus()
     }
 
-    fun leaveAction() {
+    fun leaveButtons() {
         action.isFocusable = false
+        quality.isFocusable = false
     }
 
     private fun stateText(current: LiveProgram?): String {
