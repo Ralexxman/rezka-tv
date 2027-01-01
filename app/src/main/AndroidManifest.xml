@@ -45,6 +45,12 @@
             android:theme="@style/Theme.RezkaTv.Player" />
 
         <activity
+            android:name=".rezka.player.LivePlayerActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode"
+            android:exported="false"
+            android:theme="@style/Theme.RezkaTv.Player" />
+
+        <activity
             android:name=".rezka.SettingsActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode"
             android:exported="false"
