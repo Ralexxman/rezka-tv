@@ -15,6 +15,13 @@ class NavRailTest {
     }
 
     @Test
+    fun hidesLiveWhenNewYearIsOff() {
+        val sections = Section.visible(newYear = false)
+        val live = Section.LIVE
+        assertThat("без новогоднего режима прямого эфира в меню нет", sections, not(hasItem(live)))
+    }
+
+    @Test
     fun showsAllSectionsWhenModeIsOn() {
         val sections = Section.visible(newYear = true)
         val expected = Section.entries.toList()

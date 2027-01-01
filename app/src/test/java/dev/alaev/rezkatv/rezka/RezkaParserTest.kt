@@ -254,4 +254,25 @@ class RezkaParserTest {
         val page = RezkaParser.cards(html, "https://rezka.test/favorites/9/")
         assertThat("за последней папкой ничего нет", page.nextUrl, expected)
     }
+
+    @Test
+    fun parsesTwoChannelsFromLiveList() {
+        val ru = "Один дома 2: Затерянный в Нью-Йорке (1992)"
+        val ua = "Все, что я хочу на Рождество (1991)"
+        val ruName = "HDrezka Christmas TV RU (на русском)"
+        val uaName = "HDrezka Christmas TV UA (українською)"
+        val ruNext = "Операция «С новым годом» (1996)"
+        val c1 = LiveChannel("tv-94827b74b8b54d85", ruName, "live", ru, ruNext)
+        val c2 = LiveChannel("tv-70b88736b5d134c1", uaName, "live", ua, ru)
+        val channels = RezkaParser.liveChannels(fixture("live_list.html"))
+        val expected = listOf(c1, c2)
+        assertThat("каналы прямого эфира с названием, текущим и следующим фильмом", channels, equalTo(expected))
+    }
+
+    @Test
+    fun returnsEmptyListWhenLiveHasNoChannels() {
+        val html = fixture("live_list.html").substringBefore("<a class=\"b-live__item_link\"")
+        val channels = RezkaParser.liveChannels(html)
+        assertThat("пустой список каналов прямого эфира", channels, empty())
+    }
 }

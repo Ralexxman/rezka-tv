@@ -91,6 +91,8 @@ class RezkaClient private constructor(context: Context, val baseUrl: String) {
         return StreamParser.thumbnails(request(url, null, null), url)
     }
 
+    fun liveChannels(): List<LiveChannel> = RezkaParser.liveChannels(request(resolve("/live/"), null, null))
+
     fun saveProgress(d: Details, translatorId: String, episode: Episode?, positionMs: Long, durationMs: Long) {
         val body = Progress.saveForm(d.id, translatorId, episode?.season ?: 0, episode?.episode ?: 0, positionMs, durationMs)
         post(ajax("send_save"), body, d.url)

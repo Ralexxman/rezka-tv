@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/live_page"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingTop="32dp"
+    android:visibility="gone">
+    <TextView
+        style="@style/PageTitle"
+        android:layout_marginStart="@dimen/content_padding"
+        android:text="@string/nav_live" />
+    <androidx.leanback.widget.HorizontalGridView
+        android:id="@+id/live_channels"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginTop="16dp"
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/content_padding"
+        android:paddingVertical="3dp"
+        android:visibility="gone" />
+    <TextView
+        android:id="@+id/live_info"
+        style="@style/Meta"
+        android:layout_marginHorizontal="@dimen/content_padding"
+        android:layout_marginTop="12dp"
+        android:maxLines="2"
+        android:textColor="@color/text" />
+    <TextView
+        android:id="@+id/live_status"
+        style="@style/Meta"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="120dp"
+        android:gravity="center"
+        android:maxLines="3"
+        android:visibility="gone" />
+    <TextView
+        android:id="@+id/live_retry"
+        style="@style/ActionButton"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:visibility="gone" />
+</LinearLayout>

@@ -13,6 +13,7 @@
     <string name="nav_search">Поиск</string>
     <string name="nav_home">Главная</string>
     <string name="nav_new_year">Новый год</string>
+    <string name="nav_live">Прямой эфир</string>
     <string name="nav_series">Сериалы</string>
     <string name="nav_films">Фильмы</string>
     <string name="nav_cartoons">Мультфильмы</string>
@@ -45,6 +46,11 @@
     <string name="translators">Озвучка</string>
     <string name="season_n">Сезон %1$d</string>
     <string name="now_playing">Сейчас</string>
+    <string name="live_empty">Сейчас трансляций нет</string>
+    <string name="live_refresh">Обновить</string>
+    <string name="live_retry">Повторить</string>
+    <string name="live_now">Сейчас: %1$s</string>
+    <string name="live_next">Далее: %1$s</string>
 
     <string name="mark_watched">Отметить просмотренным</string>
     <string name="unmark_watched">Снять отметку «Просмотрено»</string>
