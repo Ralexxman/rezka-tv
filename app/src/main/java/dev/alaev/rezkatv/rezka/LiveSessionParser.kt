@@ -6,6 +6,7 @@ import java.io.IOException
 
 object LiveSessionParser {
 
+    private const val SECOND_MS = 1_000L
     private val CSRF = Regex("""data-csrf="([^"]+)"""")
 
     fun csrf(html: String): String =
@@ -13,7 +14,12 @@ object LiveSessionParser {
 
     fun session(json: String): LiveSession = try {
         val answer = JSONObject(json)
-        LiveSession(answer.getString("session_id"), answer.getString("hls_url"))
+        LiveSession(
+            id = answer.getString("session_id"),
+            url = answer.getString("hls_url"),
+            refreshAfterMs = answer.getLong("refresh_after_seconds") * SECOND_MS,
+            lifetimeMs = (answer.getLong("expires_at") - answer.getLong("server_time")) * SECOND_MS,
+        )
     } catch (e: JSONException) {
         throw IOException("live: unreadable session answer", e)
     }

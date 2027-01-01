@@ -24,9 +24,18 @@ class LiveSessionParserTest {
         val expected = LiveSession(
             "FakeLiveSessionId00000000000000000000000001",
             "https://live.cdn.test/hls/1798815825/FakeSigLiveCreate00001/tv-94827b74b8b54d85/master.m3u8",
+            refreshAfterMs = 600_000,
+            lifetimeMs = 900_000,
         )
         val session = LiveSessionParser.session(fixture("live_create_live.json"))
         assertThat("сеанс содержит номер и ссылку на поток", session, equalTo(expected))
+    }
+
+    @Test
+    fun readsNewLinkFromRefreshAnswer() {
+        val expected = "https://live.cdn.test/hls/1798815826/FakeSigLiveRefresh0002/tv-94827b74b8b54d85/master.m3u8"
+        val session = LiveSessionParser.session(fixture("live_refresh_live.json"))
+        assertThat("обновление приносит новую ссылку", session.url, equalTo(expected))
     }
 
     @Test
