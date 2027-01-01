@@ -20,7 +20,7 @@ data class ChatLog(val messages: List<ChatMessage> = emptyList(), private val li
         else -> this
     }
 
-    fun visible(positionMs: Long): List<ChatMessage> = messages.filter { it.mediaMs <= positionMs }
+    fun visible(positionMs: Long): List<ChatMessage> = messages.filter { it.mediaMs <= positionMs }.takeLast(SHOWN)
 
     private fun added(event: JSONObject): ChatLog {
         val id = event.optString("id")
@@ -42,5 +42,6 @@ data class ChatLog(val messages: List<ChatMessage> = emptyList(), private val li
         const val ADMIN_NAME = "Администрация"
         const val DEFAULT_LIMIT = 100
         const val MAX_LIMIT = 200
+        const val SHOWN = 30
     }
 }

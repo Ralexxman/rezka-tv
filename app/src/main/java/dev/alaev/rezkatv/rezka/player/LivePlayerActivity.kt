@@ -8,8 +8,12 @@ import android.util.Log
 import android.view.KeyEvent
 import androidx.media3.common.util.UnstableApi
 import dev.alaev.rezkatv.R
+import dev.alaev.rezkatv.rezka.ChatApi
+import dev.alaev.rezkatv.rezka.ChatLog
+import dev.alaev.rezkatv.rezka.ChatWebSocket
 import dev.alaev.rezkatv.rezka.LiveApi
 import dev.alaev.rezkatv.rezka.LiveChannel
+import dev.alaev.rezkatv.rezka.LiveChat
 import dev.alaev.rezkatv.rezka.LiveFeed
 import dev.alaev.rezkatv.rezka.LiveMode
 import dev.alaev.rezkatv.rezka.LiveRefusedException
@@ -19,6 +23,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.IOException
 
 @UnstableApi
@@ -27,6 +32,7 @@ class LivePlayerActivity : Activity() {
     private val scope = MainScope()
     private lateinit var overlay: LiveOverlay
     private lateinit var quality: LiveQualityMenu
+    private lateinit var chatPanel: LiveChatPanel
     private var playback: LivePlayback? = null
     private var feed: LiveFeed? = null
     private var job: Job? = null
@@ -38,6 +44,7 @@ class LivePlayerActivity : Activity() {
         if (intent.hasExtra(EXTRA_REPLAY_AT)) replayAtMs = intent.getLongExtra(EXTRA_REPLAY_AT, 0L)
         overlay = LiveOverlay(this, intent.getStringExtra(EXTRA_CHANNEL_NAME).orEmpty(), ::switchMode)
         quality = LiveQualityMenu(this)
+        chatPanel = LiveChatPanel(this, Settings(this))
     }
 
     override fun onStart() {
@@ -104,7 +111,8 @@ class LivePlayerActivity : Activity() {
         overlay.showMode(replay = replayAtMs != null)
         overlay.showLoading()
         val mode = if (replayAtMs == null) LiveMode.LIVE else LiveMode.DVR
-        val api = LiveApi(RezkaClient.get(this), requireNotNull(intent.getStringExtra(EXTRA_CHANNEL_ID)), mode)
+        val channelId = requireNotNull(intent.getStringExtra(EXTRA_CHANNEL_ID))
+        val api = LiveApi(RezkaClient.get(this), channelId, mode)
         val opened = LiveFeed(api).also { feed = it }
         job = scope.launch {
             try {
@@ -113,12 +121,23 @@ class LivePlayerActivity : Activity() {
                 playback = started
                 quality.attach(started.player)
                 launch { overlay.follow(opened.programs, started::timeMs, opened::reloadPrograms) }
+                if (mode == LiveMode.LIVE) launch { chatPanel.follow(started::videoTimeMs) { chat(channelId, it) } }
                 opened.keepAlive()
             } catch (e: IOException) {
                 Log.w(TAG, "live start failed", e)
                 overlay.showError(errorText(e))
             }
         }
+    }
+
+    private fun chat(channelId: String, onChange: (ChatLog) -> Unit): LiveChat {
+        val client = RezkaClient.get(this)
+        val api = ChatApi(client, channelId)
+        return LiveChat(
+            ticket = { withContext(RezkaClient.io) { api.ticket() } },
+            connect = { url -> ChatWebSocket.connect(url, client.baseUrl.trimEnd('/')) },
+            onChange = onChange,
+        )
     }
 
     private fun release() {

@@ -101,4 +101,12 @@ class ChatLogTest {
         val expected = "a"
         assertThat("сообщение ждёт своего места в эфире", shown, contains(expected))
     }
+
+    @Test
+    fun showsOnlyLatestMessages() {
+        val log = (1..40).fold(ChatLog()) { log, id -> log.with(message("$id", mediaMs = 10)) }
+        val shown = log.visible(10).map { it.id }
+        val expected = (11..40).map { "$it" }
+        assertThat("на экране только последние сообщения", shown, equalTo(expected))
+    }
 }

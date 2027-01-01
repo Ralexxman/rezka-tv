@@ -20,6 +20,7 @@ class Settings(context: Context) {
     val seekStepMs: Long get() = seekStepMs(prefs.getString(KEY_SEEK_STEP, null))
     val liteMode: Boolean get() = prefs.getBoolean(KEY_LITE, false)
     val newYear: Boolean get() = prefs.getBoolean(KEY_NEW_YEAR, false)
+    val liveChat: Boolean get() = prefs.getBoolean(KEY_LIVE_CHAT, false)
     val snow: Boolean get() = newYear && !liteMode
     val cacheGb: Int get() = (prefs.getString(KEY_CACHE_GB, null)?.toIntOrNull() ?: DEFAULT_CACHE_GB).coerceIn(1, 8)
     val baseUrl: String
@@ -30,7 +31,10 @@ class Settings(context: Context) {
 
     fun setBaseUrl(url: String) = prefs.edit().putString(KEY_MIRROR, url).apply()
 
+    fun setLiveChat(on: Boolean) = prefs.edit().putBoolean(KEY_LIVE_CHAT, on).apply()
+
     companion object {
+        private const val KEY_LIVE_CHAT = "live_chat"
         const val KEY_QUALITY = "quality"
         private const val KEY_QUALITY_MIGRATED = "quality_migrated_best"
         const val KEY_AUTOPLAY = "autoplay_next"

@@ -54,6 +54,7 @@
     <string name="live_replay">Запись эфира</string>
     <string name="live_position">%1$s · %2$s из %3$s</string>
     <string name="live_from_start">С начала</string>
+    <string name="live_chat">Чат</string>
     <string name="live_go_live">В эфир</string>
     <string name="live_refused">%1$s\nOK — повторить, Назад — выйти</string>
     <string name="live_unavailable">Запись недоступна</string>
