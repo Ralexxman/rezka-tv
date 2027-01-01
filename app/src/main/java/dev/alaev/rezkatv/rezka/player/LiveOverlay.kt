@@ -43,11 +43,14 @@ class LiveOverlay(activity: Activity, channel: String) {
         error.visibility = View.VISIBLE
     }
 
-    suspend fun followTitle(programs: List<LiveProgram>) {
+    suspend fun followTitle(known: List<LiveProgram>, reload: suspend () -> List<LiveProgram>) {
+        var programs = known
         while (true) {
             val now = System.currentTimeMillis()
             title.text = programs.getOrNull(LiveSchedule.currentIndex(programs, now))?.title.orEmpty()
-            delay((LiveSchedule.nextRefreshAtMs(programs, now) ?: return) - now)
+            val next = LiveSchedule.nextRefreshAtMs(programs, now)
+            delay(if (next == null) RELOAD_DELAY_MS else next - now)
+            if (next == null) programs = reload()
         }
     }
 
@@ -59,6 +62,7 @@ class LiveOverlay(activity: Activity, channel: String) {
     }
 
     private companion object {
+        const val RELOAD_DELAY_MS = 30_000L
         const val HIDE_DELAY_MS = 5_000L
     }
 }
