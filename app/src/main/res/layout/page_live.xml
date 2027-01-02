@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/live_page"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -19,13 +20,19 @@
         android:paddingHorizontal="@dimen/content_padding"
         android:paddingVertical="3dp"
         android:visibility="gone" />
-    <TextView
-        android:id="@+id/live_info"
-        style="@style/Meta"
-        android:layout_marginHorizontal="@dimen/content_padding"
+    <androidx.leanback.widget.VerticalGridView
+        android:id="@+id/live_schedule"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
         android:layout_marginTop="12dp"
-        android:maxLines="2"
-        android:textColor="@color/text" />
+        android:layout_weight="1"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/content_padding"
+        android:paddingTop="4dp"
+        android:paddingBottom="24dp"
+        android:visibility="gone"
+        app:focusOutFront="true" />
     <TextView
         android:id="@+id/live_status"
         style="@style/Meta"

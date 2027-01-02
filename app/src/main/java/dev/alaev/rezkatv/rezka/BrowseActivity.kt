@@ -93,6 +93,11 @@ class BrowseActivity : Activity() {
         if (modeChanged || RezkaClient.baseUrl(this) != baseUrl) recreate()
     }
 
+    override fun onStop() {
+        live.pause()
+        super.onStop()
+    }
+
     override fun onDestroy() {
         scope.cancel()
         super.onDestroy()
