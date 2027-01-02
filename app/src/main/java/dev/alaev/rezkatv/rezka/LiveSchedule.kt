@@ -19,6 +19,9 @@ object LiveSchedule {
         else -> Kind.PAST
     }
 
+    fun currentIndex(programs: List<LiveProgram>, nowMs: Long): Int =
+        programs.indexOfFirst { kind(it, nowMs) == Kind.NOW }
+
     fun progress(program: LiveProgram, nowMs: Long): Float {
         val span = program.endMs - program.startMs
         return when {
@@ -33,6 +36,10 @@ object LiveSchedule {
         Kind.PAST -> if (program.startMs > nowMs - DVR_WINDOW_MS) Action.REPLAY else Action.NONE
         Kind.FUTURE -> Action.NONE
     }
+
+    fun nextRefreshAtMs(programs: List<LiveProgram>, nowMs: Long): Long? =
+        programs.firstOrNull { kind(it, nowMs) == Kind.NOW }?.endMs
+            ?: programs.firstOrNull { it.startMs > nowMs }?.startMs
 
     fun formatTimeRange(program: LiveProgram, zone: ZoneId = ZoneId.systemDefault()): String {
         val fmt = TIME_FORMAT.withZone(zone)
