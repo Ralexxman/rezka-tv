@@ -1,0 +1,28 @@
+package dev.alaev.rezkatv.rezka
+
+import org.hamcrest.MatcherAssert.assertThat
+import org.hamcrest.Matchers.equalTo
+import org.junit.jupiter.api.Test
+
+class LiveSessionParserTest {
+
+    private fun fixture(name: String) =
+        requireNotNull(javaClass.getResource("/rezka/$name")) { "missing fixture $name" }.readText()
+
+    @Test
+    fun readsCsrfFromChannelPage() {
+        val expected = "0123456789abcdef0123456789abcdef"
+        val csrf = LiveSessionParser.csrf(fixture("live_channel.html"))
+        assertThat("ключ запроса берётся со страницы канала", csrf, equalTo(expected))
+    }
+
+    @Test
+    fun readsSessionFromAnswer() {
+        val expected = LiveSession(
+            "FakeLiveSessionId00000000000000000000000001",
+            "https://live.cdn.test/hls/1798815825/FakeSigLiveCreate00001/tv-94827b74b8b54d85/master.m3u8",
+        )
+        val session = LiveSessionParser.session(fixture("live_create_live.json"))
+        assertThat("сеанс содержит номер и ссылку на поток", session, equalTo(expected))
+    }
+}

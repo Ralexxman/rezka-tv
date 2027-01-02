@@ -93,8 +93,12 @@ class RezkaClient private constructor(context: Context, val baseUrl: String) {
 
     fun liveChannels(): List<LiveChannel> = RezkaParser.liveChannels(request(resolve("/live/"), null, null))
 
-    fun liveSchedule(channelId: String): List<LiveProgram> =
-        RezkaParser.liveSchedule(request(resolve("/live/$channelId/"), null, null))
+    fun liveSchedule(channelId: String): List<LiveProgram> = RezkaParser.liveSchedule(livePage(channelId))
+
+    fun livePage(channelId: String): String = request(resolve("/live/$channelId/"), null, null)
+
+    fun livePost(channelId: String, params: List<Pair<String, String>>): String =
+        post(resolve("/live/"), form(params), resolve("/live/$channelId/"))
 
     fun saveProgress(d: Details, translatorId: String, episode: Episode?, positionMs: Long, durationMs: Long) {
         val body = Progress.saveForm(d.id, translatorId, episode?.season ?: 0, episode?.episode ?: 0, positionMs, durationMs)
@@ -207,7 +211,7 @@ class RezkaClient private constructor(context: Context, val baseUrl: String) {
         return try {
             if (isSiteUrl(url)) cookies.update(conn.headerFields["Set-Cookie"].orEmpty())
             if (conn.responseCode !in OK_STATUS until REDIRECT_STATUS) {
-                throw IOException("HTTP ${conn.responseCode} for ${path(url)}")
+                throw HttpStatusException(conn.responseCode, path(url), conn.errorStream?.let(::decode).orEmpty())
             }
             decode(conn.inputStream)
         } finally {
