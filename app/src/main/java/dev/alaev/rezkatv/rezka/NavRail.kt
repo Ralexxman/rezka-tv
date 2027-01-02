@@ -11,6 +11,7 @@ enum class Section(val label: Int, val icon: Int, val category: Category? = null
     SEARCH(R.string.nav_search, R.drawable.ic_search),
     HOME(R.string.nav_home, R.drawable.ic_home),
     NEW_YEAR(R.string.nav_new_year, R.drawable.ic_new_year, Category.NEW_YEAR),
+    LIVE(R.string.nav_live, R.drawable.ic_live),
     SERIES(R.string.nav_series, R.drawable.ic_series, Category.SERIES),
     FILMS(R.string.nav_films, R.drawable.ic_films, Category.FILMS),
     CARTOONS(R.string.nav_cartoons, R.drawable.ic_cartoons, Category.CARTOONS),
@@ -22,7 +23,7 @@ enum class Section(val label: Int, val icon: Int, val category: Category? = null
     ;
 
     companion object {
-        fun visible(newYear: Boolean) = entries.filter { newYear || it != NEW_YEAR }
+        fun visible(newYear: Boolean) = entries.filter { newYear || (it != NEW_YEAR && it != LIVE) }
     }
 }
 

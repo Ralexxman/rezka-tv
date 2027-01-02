@@ -105,3 +105,5 @@ data class Streams(
 )
 
 data class Tile(val startMs: Long, val endMs: Long, val url: String, val x: Int, val y: Int, val w: Int, val h: Int)
+
+data class LiveChannel(val id: String, val name: String, val state: String, val title: String, val nextTitle: String)

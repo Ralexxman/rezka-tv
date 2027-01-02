@@ -134,6 +134,8 @@
 
         <include layout="@layout/page_oscar" />
 
+        <include layout="@layout/page_live" />
+
         <TextView
             android:id="@+id/status"
             style="@style/Meta"

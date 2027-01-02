@@ -104,6 +104,19 @@ object RezkaParser {
 
     fun episodes(fragment: String): List<Episode> = episodes(Jsoup.parseBodyFragment(fragment))
 
+    fun liveChannels(html: String): List<LiveChannel> =
+        Jsoup.parseBodyFragment(slice(html, "<div class=\"b-live", null))
+            .select("a.b-live__item_link").mapNotNull { item ->
+                val id = item.attr("data-live-channel").trim().ifEmpty { return@mapNotNull null }
+                val name = item.liveText("data-sync-name", ".b-live__item_channel")
+                val title = item.liveText("data-live-title", ".b-live__item_name")
+                val state = item.attr("data-live-state").trim()
+                LiveChannel(id, name, state, title, item.attr("data-live-next-title").trim())
+            }
+
+    private fun Element.liveText(attr: String, css: String) =
+        attr(attr).ifBlank { selectFirst(css)?.text().orEmpty() }.trim()
+
     private fun episodes(doc: Element): List<Episode> =
         doc.select(".b-simple_episode__item").mapNotNull {
             val season = it.attr("data-season_id").toIntOrNull() ?: return@mapNotNull null

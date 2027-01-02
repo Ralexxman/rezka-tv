@@ -27,6 +27,7 @@ class BrowseActivity : Activity() {
     private lateinit var grid: GridPage
     private lateinit var top: TopPage
     private lateinit var oscar: OscarPage
+    private lateinit var live: LivePage
     private lateinit var choice: ChoicePanel
     private lateinit var root: BrowseFrameLayout
 
@@ -52,6 +53,7 @@ class BrowseActivity : Activity() {
         val marks = TitleMarks(this, client)
         top = TopPage(this, client, scope, marks, choice)
         oscar = OscarPage(this, client, scope, marks)
+        live = LivePage(this, client, scope, loader)
         rail = NavRail(
             findViewById(R.id.rail),
             findViewById(R.id.rail_scrim),
@@ -82,6 +84,7 @@ class BrowseActivity : Activity() {
         if (home.isEmpty) home.load() else home.refresh(Shelf.CONTINUE)
         if (top.isVisible) top.refresh()
         if (oscar.isVisible) oscar.refresh()
+        if (live.isVisible) live.show()
     }
 
     override fun onResume() {
@@ -117,17 +120,21 @@ class BrowseActivity : Activity() {
     private fun onSection(section: Section) {
         when (section) {
             Section.SEARCH -> openSearch()
+
             Section.SETTINGS -> startActivity(Intent(this, SettingsActivity::class.java))
+
             else -> {
                 rail.selected = section
                 if (section != Section.HOME) home.hide()
                 if (section.category == null) grid.hide()
                 if (section != Section.TOP) top.hide()
                 if (section != Section.OSCAR) oscar.hide()
+                if (section != Section.LIVE) live.hide()
                 when (section) {
                     Section.HOME -> home.show()
                     Section.TOP -> top.show()
                     Section.OSCAR -> oscar.show()
+                    Section.LIVE -> live.show()
                     else -> grid.show(requireNotNull(section.category))
                 }
                 focusPage()
@@ -140,6 +147,7 @@ class BrowseActivity : Activity() {
             grid.isVisible -> grid.focus()
             top.isVisible -> top.focus()
             oscar.isVisible -> oscar.focus()
+            live.isVisible -> live.focus()
             else -> home.focus()
         }
     }
