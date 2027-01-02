@@ -56,4 +56,18 @@ class LiveRenewalTest {
         val actual = LiveRenewal.isGone(502)
         assertThat("сбой сервера не отменяет сеанс", actual, equalTo(expected))
     }
+
+    @Test
+    fun putsNewSignatureIntoSegmentLink() {
+        val expected = "https://new.cdn.test/hls/200/newSig/tv-1/240p/5.ts?sha256=aa"
+        val actual = LiveRenewal.sign("https://old.cdn.test/hls/100/oldSig/tv-1/240p/5.ts?sha256=aa", session())
+        assertThat("меняется только подписанное начало адреса", actual, equalTo(expected))
+    }
+
+    @Test
+    fun leavesForeignLinkUntouched() {
+        val expected = "https://other.test/video.ts"
+        val actual = LiveRenewal.sign("https://other.test/video.ts", session())
+        assertThat("чужой адрес не подписывается", actual, equalTo(expected))
+    }
 }

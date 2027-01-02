@@ -15,18 +15,16 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import dev.alaev.rezkatv.R
 import dev.alaev.rezkatv.rezka.LiveApi
-import dev.alaev.rezkatv.rezka.LiveBroadcast
 import dev.alaev.rezkatv.rezka.LiveChannel
+import dev.alaev.rezkatv.rezka.LiveFeed
 import dev.alaev.rezkatv.rezka.LiveRefusedException
 import dev.alaev.rezkatv.rezka.RezkaClient
 import dev.alaev.rezkatv.rezka.Settings
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.isActive
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.IOException
 
 @UnstableApi
@@ -36,8 +34,9 @@ class LivePlayerActivity : Activity() {
     private lateinit var api: LiveApi
     private lateinit var overlay: LiveOverlay
     private var player: ExoPlayer? = null
-    private var broadcast: LiveBroadcast? = null
+    private var feed: LiveFeed? = null
     private var job: Job? = null
+    private var recovery: Job? = null
 
     private val listener = object : Player.Listener {
         override fun onRenderedFirstFrame() {
@@ -51,6 +50,9 @@ class LivePlayerActivity : Activity() {
             if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
                 player?.seekToDefaultPosition()
                 player?.prepare()
+            } else if (error.errorCode in NETWORK_ERRORS) {
+                Log.w(TAG, "live playback interrupted", error)
+                recover()
             } else {
                 Log.w(TAG, "live playback failed", error)
                 overlay.showError(getString(R.string.player_error))
@@ -107,12 +109,13 @@ class LivePlayerActivity : Activity() {
     private fun start() {
         release()
         overlay.showLoading()
+        val opened = LiveFeed(api).also { feed = it }
         job = scope.launch {
             try {
-                val opened = withContext(RezkaClient.io) { api.open().also { if (!isActive) close(it) } }
-                broadcast = opened
-                play(opened.session.url)
-                overlay.followTitle(opened.programs)
+                opened.open()
+                play(opened)
+                launch { overlay.followTitle(opened.programs, opened::reloadPrograms) }
+                opened.keepAlive()
             } catch (e: IOException) {
                 Log.w(TAG, "live start failed", e)
                 overlay.showError(errorText(e))
@@ -120,9 +123,20 @@ class LivePlayerActivity : Activity() {
         }
     }
 
-    private fun play(url: String) {
-        val item = MediaItem.Builder().setUri(url).setMimeType(MimeTypes.APPLICATION_M3U8).build()
-        player = LiveExoPlayer.create(this).also {
+    private fun recover() {
+        overlay.showLoading()
+        recovery?.cancel()
+        recovery = scope.launch {
+            delay(RECOVERY_DELAY_MS)
+            feed?.renew()
+            player?.seekToDefaultPosition()
+            player?.prepare()
+        }
+    }
+
+    private fun play(opened: LiveFeed) {
+        val item = MediaItem.Builder().setUri(opened.url).setMimeType(MimeTypes.APPLICATION_M3U8).build()
+        player = LiveExoPlayer.create(this, opened::sign).also {
             findViewById<PlayerView>(R.id.live_video).player = it
             it.addListener(listener)
             it.setMediaItem(item)
@@ -133,22 +147,12 @@ class LivePlayerActivity : Activity() {
 
     private fun release() {
         job?.cancel()
+        recovery?.cancel()
         findViewById<PlayerView>(R.id.live_video).player = null
         player?.release()
         player = null
-        broadcast?.let(::close)
-        broadcast = null
-    }
-
-    private fun close(opened: LiveBroadcast) {
-        val live = api
-        CoroutineScope(RezkaClient.io).launch {
-            try {
-                live.close(opened)
-            } catch (e: IOException) {
-                Log.w(TAG, "live stop failed", e)
-            }
-        }
+        feed?.close()
+        feed = null
     }
 
     private fun errorText(e: IOException): String =
@@ -156,6 +160,8 @@ class LivePlayerActivity : Activity() {
 
     companion object {
         private const val TAG = "RezkaTv"
+        private const val RECOVERY_DELAY_MS = 5_000L
+        private val NETWORK_ERRORS = 2_000..2_999
         private const val EXTRA_CHANNEL_ID = "channel_id"
         private const val EXTRA_CHANNEL_NAME = "channel_name"
 
