@@ -2,7 +2,9 @@ package dev.alaev.rezkatv.rezka
 
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.equalTo
+import org.hamcrest.Matchers.instanceOf
 import org.junit.jupiter.api.Test
+import java.io.IOException
 
 class LiveSessionParserTest {
 
@@ -24,5 +26,12 @@ class LiveSessionParserTest {
         )
         val session = LiveSessionParser.session(fixture("live_create_live.json"))
         assertThat("сеанс содержит номер и ссылку на поток", session, equalTo(expected))
+    }
+
+    @Test
+    fun reportsUnreadableSessionAnswerAsNetworkFailure() {
+        val expected = IOException::class.java
+        val failure = runCatching { LiveSessionParser.session("<html>") }.exceptionOrNull()
+        assertThat("ответ не в JSON считается сбоем сети, а не ошибкой приложения", failure, instanceOf(expected))
     }
 }
