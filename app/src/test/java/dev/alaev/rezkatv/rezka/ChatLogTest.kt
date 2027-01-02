@@ -101,4 +101,50 @@ class ChatLogTest {
         val expected = "a"
         assertThat("сообщение ждёт своего места в эфире", shown, contains(expected))
     }
+
+    @Test
+    fun showsOnlyLatestMessages() {
+        val log = (1..40).fold(ChatLog()) { log, id -> log.with(message("$id", mediaMs = 10)) }
+        val shown = log.visible(10).map { it.id }
+        val expected = (11..40).map { "$it" }
+        assertThat("на экране только последние сообщения", shown, equalTo(expected))
+    }
+
+    @Test
+    fun hidesMessageDeletedBeforeItsTime() {
+        val id = "000000000000000000000001"
+        val log = ChatLog().with(message(id, mediaMs = 20)).with(event("delete"))
+        val shown = log.visible(30)
+        assertThat("удалённое заранее сообщение не появится", shown, empty())
+    }
+
+    private fun pin(text: Any) = JSONObject().put("type", "pin").put("text", text)
+
+    @Test
+    fun keepsPinnedMessageApart() {
+        val log = history().with(pin("С Новым годом!"))
+        val expected = "С Новым годом!"
+        assertThat("закреплённое сообщение хранится отдельно", log.pin, equalTo(expected))
+    }
+
+    @Test
+    fun takesPinnedMessageFromWelcome() {
+        val log = ChatLog().with(event("welcome").put("pin", "Правила"))
+        val expected = "Правила"
+        assertThat("закреплённое сообщение приходит с приветствием", log.pin, equalTo(expected))
+    }
+
+    @Test
+    fun removesPinnedMessageOnNull() {
+        val log = ChatLog().with(pin("Правила")).with(pin(JSONObject.NULL))
+        val expected = ""
+        assertThat("закреплённое сообщение снято", log.pin, equalTo(expected))
+    }
+
+    @Test
+    fun keepsPinnedMessageWhenLimitChanges() {
+        val log = ChatLog().with(pin("Правила")).with(event("state"))
+        val expected = "Правила"
+        assertThat("смена предела не снимает закреплённое", log.pin, equalTo(expected))
+    }
 }

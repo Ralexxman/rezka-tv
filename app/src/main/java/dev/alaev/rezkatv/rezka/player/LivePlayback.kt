@@ -46,6 +46,8 @@ class LivePlayback(
             ?: window?.takeIf { isReplay }?.let { it.startMs + player.currentPosition }
             ?: System.currentTimeMillis()
 
+    val videoTimeMs: Long? get() = window?.let { it.startMs + player.currentPosition }
+
     init {
         view.player = player
         player.addListener(this)

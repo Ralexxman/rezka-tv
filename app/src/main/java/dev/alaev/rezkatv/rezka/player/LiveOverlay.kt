@@ -23,7 +23,8 @@ class LiveOverlay(private val activity: Activity, channel: String, onAction: () 
     private val state: TextView = activity.findViewById(R.id.live_state)
     private val progress: ProgressBar = activity.findViewById(R.id.live_progress)
     private val action: TextView = activity.findViewById(R.id.live_action)
-    private val quality: View = activity.findViewById(R.id.live_quality)
+    private val chat: View = activity.findViewById(R.id.live_chat_button)
+    private val buttons = listOf(action, activity.findViewById(R.id.live_quality), chat)
     private val hide = Runnable {
         leaveButtons()
         controls.animate().alpha(0f)
@@ -37,7 +38,7 @@ class LiveOverlay(private val activity: Activity, channel: String, onAction: () 
 
     val isFailed get() = error.visibility == View.VISIBLE
 
-    val isButtonFocused get() = action.isFocused || quality.isFocused
+    val isButtonFocused get() = buttons.any { it.isFocused }
 
     val program get() = programs.getOrNull(LiveSchedule.currentIndex(programs, timeMs))
 
@@ -49,6 +50,7 @@ class LiveOverlay(private val activity: Activity, channel: String, onAction: () 
 
     fun showMode(replay: Boolean) {
         isReplay = replay
+        chat.visibility = if (replay) View.GONE else View.VISIBLE
         val icon = if (replay) R.drawable.ic_live else R.drawable.ic_skip_prev
         action.setText(if (replay) R.string.live_go_live else R.string.live_from_start)
         action.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0)
@@ -100,15 +102,11 @@ class LiveOverlay(private val activity: Activity, channel: String, onAction: () 
 
     fun focusButtons() {
         if (isButtonFocused) return
-        action.isFocusable = true
-        quality.isFocusable = true
-        if (!action.requestFocus()) quality.requestFocus()
+        buttons.forEach { it.isFocusable = true }
+        buttons.any { it.requestFocus() }
     }
 
-    fun leaveButtons() {
-        action.isFocusable = false
-        quality.isFocusable = false
-    }
+    fun leaveButtons() = buttons.forEach { it.isFocusable = false }
 
     private fun stateText(current: LiveProgram?): String {
         val mode = if (isReplay) R.string.live_replay else R.string.nav_live
