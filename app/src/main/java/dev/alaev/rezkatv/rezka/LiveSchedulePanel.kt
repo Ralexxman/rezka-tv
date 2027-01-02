@@ -13,10 +13,14 @@ class LiveSchedulePanel(
     private val scope: CoroutineScope,
     private val load: suspend (String) -> List<LiveProgram>?,
     private val onFirstLoad: (List<LiveProgram>?) -> Unit,
-    private val onLive: () -> Unit,
+    private val onOpen: (Long?) -> Unit,
 ) {
     private val adapter = LiveScheduleAdapter { program ->
-        if (LiveSchedule.action(program, System.currentTimeMillis()) == LiveSchedule.Action.LIVE) onLive()
+        when (LiveSchedule.action(program, System.currentTimeMillis())) {
+            LiveSchedule.Action.LIVE -> onOpen(null)
+            LiveSchedule.Action.REPLAY -> onOpen(program.startMs)
+            LiveSchedule.Action.NONE -> Unit
+        }
     }
     private var programs: List<LiveProgram> = emptyList()
     private var channelId: String? = null
