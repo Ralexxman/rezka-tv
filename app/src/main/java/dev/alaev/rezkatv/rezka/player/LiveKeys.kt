@@ -10,13 +10,14 @@ object LiveKeys {
     private val TOGGLE = CONFIRM + KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
     private val BACKWARD = setOf(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_REWIND)
     private val FORWARD = setOf(KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD)
+    private val HORIZONTAL = setOf(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT)
     private val VERTICAL = setOf(KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN)
 
     fun handles(keyCode: Int): Boolean = keyCode in TOGGLE || keyCode in VERTICAL || repeats(keyCode)
 
     fun repeats(keyCode: Int): Boolean = keyCode in BACKWARD || keyCode in FORWARD
 
-    fun confirms(keyCode: Int): Boolean = keyCode in CONFIRM
+    fun worksOnButton(keyCode: Int): Boolean = keyCode in CONFIRM + HORIZONTAL
 
     fun command(keyCode: Int, failed: Boolean, playing: Boolean?, replay: Boolean): Command = when {
         failed -> if (keyCode in TOGGLE) Command.RETRY else Command.NONE

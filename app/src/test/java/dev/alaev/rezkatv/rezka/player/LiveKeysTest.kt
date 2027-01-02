@@ -71,4 +71,18 @@ class LiveKeysTest {
         val command = LiveKeys.command(KeyEvent.KEYCODE_DPAD_DOWN, failed = false, playing = true, replay = false)
         assertThat("стрелка вниз переводит на кнопку панели", command, equalTo(expected))
     }
+
+    @Test
+    fun movesBetweenButtonsInsteadOfSeeking() {
+        val expected = true
+        val actual = LiveKeys.worksOnButton(KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertThat("на кнопках вправо переводит фокус", actual, equalTo(expected))
+    }
+
+    @Test
+    fun leavesButtonsWithUpKey() {
+        val expected = false
+        val actual = LiveKeys.worksOnButton(KeyEvent.KEYCODE_DPAD_UP)
+        assertThat("вверх возвращает управление плееру", actual, equalTo(expected))
+    }
 }
