@@ -1,6 +1,8 @@
 package dev.alaev.rezkatv.rezka
 
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.equalTo
 import org.junit.jupiter.api.Test
@@ -78,5 +80,20 @@ class LiveChatTest {
         runBlocking { chat.run() }
         val expected = 2
         assertThat("ключ запрошен ещё раз", requests, equalTo(expected))
+    }
+
+    @Test
+    fun retriesAfterHungConnection() {
+        var connections = 0
+        val chat = LiveChat(
+            ticket = { ChatTicket("wss://chat.test", "fake") },
+            connect = { if (connections++ == 0) awaitCancellation() else FakeSocket(close("ENDED")) },
+            pause = {},
+            answerMs = 50,
+            onChange = {},
+        )
+        runBlocking { withTimeoutOrNull(5_000) { chat.run() } }
+        val expected = 2
+        assertThat("зависшее подключение повторено", connections, equalTo(expected))
     }
 }

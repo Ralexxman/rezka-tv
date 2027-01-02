@@ -108,4 +108,18 @@ class SeekMathTest {
         val longest = SeekMath.extraSteps(100)
         assertThat("ускорение продолжает расти", longest, greaterThan(longer))
     }
+
+    @Test
+    fun skipsSoundBeforeFirstFrame() {
+        val expected = 48_080L
+        val position = SeekMath.movingFrom(positionMs = 42_015, frameMs = 48_080)
+        assertThat("воспроизведение переходит к первому кадру", position, equalTo(expected))
+    }
+
+    @Test
+    fun keepsPositionWhenFirstFrameIsOnTime() {
+        val expected: Long? = null
+        val position = SeekMath.movingFrom(positionMs = 42_015, frameMs = 42_040)
+        assertThat("кадр вовремя — переходить некуда", position, equalTo(expected))
+    }
 }

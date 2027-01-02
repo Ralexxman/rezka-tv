@@ -1,5 +1,6 @@
 package dev.alaev.rezkatv.rezka
 
+import android.util.Log
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
@@ -10,6 +11,7 @@ class LiveChat(
     private val ticket: suspend () -> ChatTicket,
     private val connect: suspend (String) -> ChatSocket,
     private val pause: suspend (Long) -> Unit = ::delay,
+    private val answerMs: Long = ANSWER_MS,
     private val onChange: (ChatLog) -> Unit,
 ) {
 
@@ -23,10 +25,14 @@ class LiveChat(
 
     private suspend fun isInterrupted(): Boolean = try {
         val pass = ticket()
-        connect(pass.url).use { listen(it, pass) }
-    } catch (_: IOException) {
+        open(pass.url).use { listen(it, pass) }
+    } catch (e: IOException) {
+        Log.w(TAG, "chat interrupted", e)
         true
     }
+
+    private suspend fun open(url: String): ChatSocket =
+        withTimeoutOrNull(answerMs) { connect(url) } ?: throw IOException("chat: connection timed out")
 
     private suspend fun listen(socket: ChatSocket, pass: ChatTicket): Boolean {
         authorize(socket, pass)
@@ -46,7 +52,7 @@ class LiveChat(
     }
 
     private suspend fun nextText(socket: ChatSocket): String? =
-        if (isAnswerDue) withTimeoutOrNull(ANSWER_MS) { socket.receive() } else socket.receive()
+        if (isAnswerDue) withTimeoutOrNull(answerMs) { socket.receive() } else socket.receive()
 
     private fun authorize(socket: ChatSocket, pass: ChatTicket) {
         isAnswerDue = true
@@ -54,6 +60,7 @@ class LiveChat(
     }
 
     private companion object {
+        const val TAG = "RezkaTv"
         const val ANSWER_MS = 15_000L
         val ANSWERS = setOf("welcome", "renewed")
     }

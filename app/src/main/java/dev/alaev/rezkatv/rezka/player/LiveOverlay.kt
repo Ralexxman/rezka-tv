@@ -17,6 +17,8 @@ class LiveOverlay(private val activity: Activity, channel: String, onAction: () 
     }
 
     private val controls: View = activity.findViewById(R.id.live_controls)
+    private val panel: View = activity.findViewById(R.id.live_panel)
+    private val strip: View = activity.findViewById(R.id.live_chat)
     private val loading: View = activity.findViewById(R.id.loading)
     private val error: TextView = activity.findViewById(R.id.error)
     private val title: TextView = activity.findViewById(R.id.live_title)
@@ -28,6 +30,7 @@ class LiveOverlay(private val activity: Activity, channel: String, onAction: () 
     private val hide = Runnable {
         leaveButtons()
         controls.animate().alpha(0f)
+        liftChat(0)
     }
     private var programs: List<LiveProgram> = emptyList()
     private var timeMs = 0L
@@ -97,6 +100,7 @@ class LiveOverlay(private val activity: Activity, channel: String, onAction: () 
         showTime(timeMs)
         controls.removeCallbacks(hide)
         controls.animate().alpha(1f)
+        liftChat(controls.height - panel.top)
         if (!paused) controls.postDelayed(hide, HIDE_DELAY_MS)
     }
 
@@ -107,6 +111,9 @@ class LiveOverlay(private val activity: Activity, channel: String, onAction: () 
     }
 
     fun leaveButtons() = buttons.forEach { it.isFocusable = false }
+
+    private fun liftChat(height: Int) =
+        strip.setPadding(strip.paddingLeft, strip.paddingTop, strip.paddingRight, strip.paddingTop + height)
 
     private fun stateText(current: LiveProgram?): String {
         val mode = if (isReplay) R.string.live_replay else R.string.nav_live

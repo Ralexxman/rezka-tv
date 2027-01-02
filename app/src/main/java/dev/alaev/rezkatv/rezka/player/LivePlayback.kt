@@ -51,6 +51,11 @@ class LivePlayback(
     init {
         view.player = player
         player.addListener(this)
+        if (!isReplay) {
+            val frozenStart = FrozenStart(player)
+            player.addListener(frozenStart)
+            player.setVideoFrameMetadataListener(frozenStart)
+        }
         player.playWhenReady = true
         load()
     }
