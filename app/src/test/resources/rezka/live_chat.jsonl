@@ -1,0 +1,7 @@
+{"type":"welcome","event":"17-0-0000000000000","pin":null,"pin_links":[],"state":{"type":"state","phase":"live","history_limit":200,"slow":10,"max_chars":250},"messages":[{"id":"000000000000000000000001","name":"test_viewer_1","text":"Тестовое сообщение 1","ts":1798732684302,"media_ms":1798732653522},{"id":"000000000000000000000002","name":"test_viewer_2","text":"С праздником! 🎅","ts":1798732952865,"media_ms":1798732922026},{"id":"000000000000000000000003","name":"test_viewer_3","text":"test_viewer_1, отличное кино","ts":1798741649518,"reply_len":13,"media_ms":1798741619253},{"id":"000000000000000000000004","name":"test_viewer_4","text":"https://rezka.test/films/comedy/100-test-film-2023.html","ts":1798773859843,"links":[[0,55]],"media_ms":1798773829331},{"id":"000000000000000000000005","name":"Администрация","text":"test_viewer_2, тестовый ответ администрации","ts":1798808629504,"reply_len":13,"site_admin":true,"media_ms":1798808599080}]}
+{"type":"message","id":"000000000000000000000006","name":"test_viewer_5","text":"Новое тестовое сообщение","ts":1798814930000,"media_ms":1798814900000}
+{"type":"delete","id":"000000000000000000000001"}
+{"type":"batch","events":[{"type":"message","id":"000000000000000000000007","name":"test_viewer_6","text":"Сообщение из пакета","ts":1798814940000,"media_ms":1798814910000},{"type":"delete","id":"000000000000000000000002"}]}
+{"type":"state","phase":"readonly","history_limit":200,"slow":10,"max_chars":250}
+{"type":"renew"}
+{"type":"close","code":"REAUTH"}
