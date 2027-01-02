@@ -64,4 +64,11 @@ class LiveKeysTest {
         val command = LiveKeys.command(key, failed = false, playing = false, replay = true)
         assertThat("в записи кнопка перемотки работает и на паузе", command, equalTo(expected))
     }
+
+    @Test
+    fun movesToActionButtonOnDown() {
+        val expected = LiveKeys.Command.FOCUS_ACTION
+        val command = LiveKeys.command(KeyEvent.KEYCODE_DPAD_DOWN, failed = false, playing = true, replay = false)
+        assertThat("стрелка вниз переводит на кнопку панели", command, equalTo(expected))
+    }
 }

@@ -62,6 +62,7 @@ class LivePlayback(
 
     fun seekBy(deltaMs: Long) {
         targetMs = window?.clamp(timeMs + deltaMs) ?: return
+        overlay.showTime(timeMs)
         overlay.showControls(!isPlaying)
         seeking?.cancel()
         seeking = scope.launch {
